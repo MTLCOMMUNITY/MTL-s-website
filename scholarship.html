@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>100 Days Tech Challenge Scholarship, Cohort 2 - MoonTechLife</title>
+  <meta name="description" content="Apply for the 100 Days Tech Challenge Cohort 2 scholarship. Learn a digital skill with AI built in, get mentorship, join an active tech community and stand a chance to win laptops." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://moontechlife.com/scholarship.html" />
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://moontechlife.com/scholarship.html" />
+  <meta property="og:title" content="100 Days Tech Challenge Scholarship, Cohort 2 - MoonTechLife" />
+  <meta property="og:description" content="Learn a digital skill with AI built in, get mentored, join an active tech community and stand a chance to win laptops. " />
+  <meta property="og:image" content="https://moontechlife.com/assets/images/og-image.png" />
+  <meta property="og:site_name" content="MoonTechLife" />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@mtl_community" />
+  <meta name="twitter:title" content="100 Days Tech Challenge Scholarship, Cohort 2 - MoonTechLife" />
+  <meta name="twitter:description" content="Learn a digital skill with AI built in, get mentored, join an active tech community and stand a chance to win laptops. " />
+  <meta name="twitter:image" content="https://moontechlife.com/assets/images/og-image.png" />
+
+  <!-- Favicon / Touch Icons -->
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/favicon.png" />
+  <link rel="shortcut icon" href="/favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="stylesheet" href="/src/styles/main.css" />
+</head>
+<body class="bg-[#FAFAFA] text-[#111624]">
+
+<div id="navbar-placeholder"></div>
+
+<main class="overflow-x-hidden">
+
+<!-- 1. HERO -->
+<section id="hero" class="relative pt-10 sm:pt-14 lg:pt-16 bg-hero-topo w-full z-20">
+  <div class="hidden md:block absolute top-8 left-6 md:left-10 pointer-events-none select-none"><img src="/assets/images/figma_1_136.svg" alt="" class="w-12 h-12 object-contain"></div>
+  <div class="hidden md:block absolute top-8 right-8 md:right-1/4 pointer-events-none select-none"><img src="/assets/images/figma_1_134.svg" alt="" class="w-20 h-20 object-contain"></div>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-6 items-end">
+      <div class="lg:col-span-7 space-y-6 pb-12 lg:pb-20 relative z-10">
+        <span class="inline-flex px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[#FEF3D6] text-[#946300]">Scholarship applications · Cohort 2</span>
+        <h1 class="text-4xl sm:text-5xl lg:text-[56px] xl:text-[60px] font-extrabold tracking-tight leading-[1.08]">
+          100 days to level up in tech, <span class="text-[#9B7641]">with AI on your side.</span>
+        </h1>
+        <p class="text-base sm:text-lg lg:text-xl text-gray-700 max-w-xl leading-relaxed">
+          Learn a digital skill and the AI tools that go with it. Build your portfolio, learn how to get clients and pursue jobs, grow with a community, and <strong class="text-[#111624]">stand a chance to win a laptop and a cash prize of ₦100,000 for the best student</strong>. A ₦380,000 programme, offered on scholarship.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 pt-1">
+          <a href="#apply" class="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-full bg-[#111624] hover:bg-[#232938] text-white text-sm sm:text-base font-semibold transition-all shadow-sm hover:shadow">Apply for the scholarship
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg></a>
+          <a href="#paths" class="inline-flex items-center justify-center px-7 py-4 rounded-full bg-[#EFEFEA] hover:bg-[#E5E5DF] text-[#111624] text-sm sm:text-base font-semibold border border-[#E0DED7] transition-all">Explore the 7 paths</a>
+        </div>
+
+        <!-- urgency: one compact, credible block -->
+        <div class="rounded-2xl bg-white/90 border border-[#EAE8E3] max-w-xl overflow-hidden" id="urgency">
+          <div class="grid sm:grid-cols-2 sm:divide-x divide-[#EAE8E3]">
+            <div class="p-4 sm:p-5">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-[#9B7641] mb-2">Applications close</p>
+              <div id="countdown-boxes" class="flex gap-2"></div>
+              <p id="deadline-text" class="text-sm font-bold text-[#111624]"></p>
+            </div>
+            <div class="p-4 sm:p-5 border-t sm:border-t-0 border-[#EAE8E3]">
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-[#9B7641] mb-2">Scholarship slots</p>
+              <p class="leading-none"><span class="text-4xl font-extrabold" id="slots-number">100</span> <span class="text-sm font-bold">per learning track</span></p>
+              <p class="text-xs text-gray-600 mt-1.5" id="demand-sub">Awarded through an application, not first come first served.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hidden lg:flex lg:col-span-5 relative justify-center lg:justify-end items-end self-end lg:-mr-8 z-0">
+        <img src="/assets/images/hero-students-transparent.png" alt="MoonTechLife learners" class="w-full max-w-[460px] lg:max-w-none lg:w-[540px] h-auto object-contain object-right-bottom block" width="720" height="800" loading="eager" fetchpriority="high">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 1b. VIDEO TESTIMONIALS (directly below hero) -->
+<section id="video-testimonials" class="py-16 md:py-24 bg-[#F4F4F5] border-y border-[#EAE8E3]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-2xl mx-auto mb-10 space-y-3">
+      <span class="text-xs font-semibold uppercase tracking-wider text-[#9B7641]">In their own words</span>
+      <h2 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight leading-tight">Hear it from the learners</h2>
+      <p class="text-sm sm:text-base text-gray-600">Learners from the MoonTechLife community share what the challenge meant for them.</p>
+    </div>
+    <div id="video-grid" class="flex gap-4 sm:gap-6 overflow-x-auto snap-x snap-mandatory scroll-smooth -mx-4 px-4 sm:mx-0 sm:px-0 pb-4 [scrollbar-width:thin]" role="region" aria-label="Learner videos and messages, swipe sideways to see more" tabindex="0"></div>
+    <div class="mt-4 flex items-center justify-center gap-3">
+      <button id="video-prev" type="button" aria-label="Previous" class="w-11 h-11 rounded-full border border-[#EAE8E3] bg-white text-[#111624] flex items-center justify-center transition hover:border-[#9B7641] disabled:opacity-30 disabled:pointer-events-none"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg></button>
+      <span class="text-xs font-semibold text-gray-500">Swipe or slide to see more</span>
+      <button id="video-next" type="button" aria-label="Next" class="w-11 h-11 rounded-full border border-[#EAE8E3] bg-white text-[#111624] flex items-center justify-center transition hover:border-[#9B7641] disabled:opacity-30 disabled:pointer-events-none"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<!-- 2. WHAT IS IT -->
+<section id="what" class="py-20 md:py-28 bg-[#FAFAFA]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid lg:grid-cols-12 gap-12 items-center">
+      <div class="lg:col-span-6 space-y-5">
+        <span class="text-xs font-semibold uppercase tracking-wider text-[#9B7641]">What is it?</span>
+        <h2 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight leading-tight">What will happen in 100 days</h2>
+        <p class="text-base text-gray-600 leading-relaxed max-w-lg">The 100 Days Tech Challenge is MoonTechLife's virtual programme. It is a structured challenge. You pick a digital skill, show up consistently and learn it alongside people doing the same, with mentors to guide you and AI tools to speed you up.</p>
+        <p class="text-base text-gray-600 leading-relaxed max-w-lg">You can start with no knowledge of tech. That is who this is for.</p>
+        <p class="rounded-2xl bg-[#FEF3D6] px-5 py-4 text-sm font-semibold text-[#111624] max-w-lg leading-relaxed">There are also social nights, game nights, laptops to be won, freebies, and ₦100,000 for the best student.</p>
+      </div>
+      <div class="lg:col-span-6 flex lg:justify-end">
+        <ol class="relative w-full max-w-md rounded-3xl bg-white border border-[#EAE8E3] p-7 sm:p-8 space-y-8" id="journey">
+          <span class="absolute left-[2.35rem] sm:left-[2.6rem] top-12 bottom-12 w-px bg-[#E4D8BC]" aria-hidden="true"></span>
+          <li class="relative flex gap-5"><span class="relative z-10 w-9 h-9 rounded-full bg-[#111624] text-white text-xs font-bold flex items-center justify-center shrink-0">1</span><div><p class="text-xs font-semibold uppercase tracking-wider text-[#9B7641]">Day 1</p><p class="text-sm text-gray-700 mt-0.5 leading-relaxed">Choose your path, meet your community and know exactly what you are learning first.</p></div></li>
+          <li class="relative flex gap-5"><span class="relative z-10 w-9 h-9 rounded-full bg-[#FEF3D6] text-[#946300] text-xs font-bold flex items-center justify-center shrink-0">↻</span><div><p class="text-xs font-semibold uppercase tracking-wider text-[#9B7641]">Every week</p><p class="text-sm text-gray-700 mt-0.5 leading-relaxed">Your tutor teaches you, you practise and build real work. When you get stuck, you can ask questions and get help.</p></div></li>
+          <li class="relative flex gap-5"><span class="relative z-10 w-9 h-9 rounded-full bg-[#9B7641] text-white text-xs font-bold flex items-center justify-center shrink-0">100</span><div><p class="text-xs font-semibold uppercase tracking-wider text-[#9B7641]">Day 100</p><p class="text-sm text-gray-700 mt-0.5 leading-relaxed">You finish with a skill, work you can show, and your certificate. We also teach you how to find clients and jobs, and what to say when you reach out to people. Students who do well get internship opportunities.</p></div></li>
+        </ol>
+      </div>
+    </div>
+    <div class="mt-16 md:mt-20 max-w-4xl mx-auto text-center space-y-3">
+      <h3 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Watch our capstone awards night</h3>
+      <p class="text-base text-gray-600 leading-relaxed">These students started as beginners too. This is the night they showed the work they built.</p>
+      <div id="award-video" class="mt-6 rounded-3xl overflow-hidden border border-[#EAE8E3] bg-black aspect-video"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. LEARNING PATHS -->
+<section id="paths" class="py-20 md:py-28 bg-white border-y border-[#EAE8E3]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-2xl mb-12 space-y-3">
+      <span class="text-xs font-semibold uppercase tracking-wider text-[#9B7641]">Learning paths</span>
+      <h2 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight">Seven skills. Pick the one you want to own.</h2>
+      <p class="text-base text-gray-600">Never worked in tech? That is fine. Tap a path to see what you will learn, the tools you will use and what you can build.</p>
+    </div>
+    <div class="grid lg:grid-cols-12 gap-6 items-start">
+      <div class="lg:col-span-4 grid grid-cols-2 lg:grid-cols-1 gap-3" id="path-tabs" role="tablist"></div>
+      <div class="lg:col-span-8 rounded-3xl border border-[#EAE8E3] bg-[#FAFAFA] p-6 sm:p-9" id="path-detail" aria-live="polite"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. AI DIFFERENCE -->
+<section id="ai" class="py-20 md:py-28 bg-[#F4F4F5]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+      <div class="lg:col-span-6 relative order-2 lg:order-1">
+        <div class="relative rounded-[2.5rem] bg-[#EDE4FF] overflow-hidden min-h-[420px] sm:min-h-[500px] flex items-end justify-center">
+          <img src="/assets/images/figma_1_134.svg" alt="" class="absolute top-6 right-8 w-14 h-14 opacity-90" aria-hidden="true">
+          <img src="/assets/images/figma_1_136.svg" alt="" class="absolute bottom-24 left-8 w-10 h-10 opacity-90" aria-hidden="true">
+          <img src="/assets/images/ai-robot.png" alt="A friendly robot waving, representing the AI tools taught alongside every skill" class="relative h-[400px] sm:h-[470px] w-auto object-contain mt-8" width="520" height="840">
+        </div>
+      </div>
+      <div class="lg:col-span-6 space-y-5 order-1 lg:order-2">
+        <h2 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight leading-tight">You will also learn how to use AI tools.</h2>
+        <p class="text-base text-gray-600 leading-relaxed">Clients and companies are looking for people who can work smarter and faster. That is why we will teach you how to use AI in your skill.</p>
+        <p class="text-base text-gray-600 leading-relaxed">A developer can use AI to build faster and find mistakes. A designer can use AI to get ideas, then use their own mind to make the design better. A video editor can caption a video in minutes. A marketer can plan content without wasting the whole day.</p>
+        <p class="text-base text-[#111624] font-semibold leading-relaxed">AI will not do the learning for you. We teach you the skill first, then show you how AI can help you work faster.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CAREER READINESS -->
+<section id="career" class="py-20 md:py-28 bg-white">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="rounded-[2rem] bg-[#FEF3D6] text-[#111624] px-6 py-14 sm:px-12 lg:px-16 lg:py-20 relative overflow-hidden">
+      <img src="/assets/images/figma_1_134.svg" alt="" class="hidden md:block absolute top-8 right-10 w-16 h-16 pointer-events-none select-none" aria-hidden="true">
+      <div class="max-w-3xl space-y-5">
+        <span class="text-xs font-semibold uppercase tracking-wider text-[#946300]">Beyond the certificate</span>
+        <h2 class="text-3xl sm:text-4xl lg:text-[46px] font-extrabold tracking-tight leading-tight">We will not teach you and leave you there.</h2>
+        <p class="text-base sm:text-lg text-gray-700 leading-relaxed">You will learn how to show your work, where to find clients and jobs, and what to say when you reach out.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. LAPTOP GIVEAWAY -->
+<section id="giveaway" class="py-20 md:py-28 bg-[#FAFAFA]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="relative rounded-[2.5rem] bg-[#EDE4FF] overflow-hidden">
+      <div class="absolute inset-0 bg-hero-topo opacity-60 pointer-events-none"></div>
+      <div class="relative grid lg:grid-cols-12 gap-6 items-center">
+        <div class="lg:col-span-6 p-8 sm:p-12 lg:p-14 space-y-6 relative z-10">
+          <span class="inline-flex px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-[#6B46C1]">Giveaways</span>
+          <h2 class="text-4xl sm:text-5xl lg:text-[56px] font-extrabold tracking-tight leading-[1.05]">Stand a chance to win a <span class="text-[#6B46C1]">laptop.</span></h2>
+          <p class="text-base sm:text-lg text-gray-700 leading-relaxed max-w-md">Learning with us comes with something to aim for. Active participants stand a chance to win laptops and other giveaways.</p>
+          <ul class="space-y-3 max-w-md" id="reward-list"></ul>
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-3 pt-2">
+            <a href="#apply" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#111624] hover:bg-[#232938] text-white text-sm font-semibold shadow-md transition-all">Apply to be in the running →</a>
+          </div>
+          <p class="text-xs text-gray-600 max-w-md">Prizes are not guaranteed to every participant. Internship opportunities depend on what is available.</p>
+        </div>
+        <div class="lg:col-span-6 relative h-[340px] sm:h-[440px] lg:h-[520px] order-first lg:order-none">
+          <div class="absolute right-[6%] top-[10%] w-[78%] aspect-square rounded-full bg-[#FEF3D6]"></div>
+          <img src="/assets/images/figma_1_134.svg" alt="" class="absolute top-[8%] left-[8%] w-14 h-14" aria-hidden="true">
+          <img src="/assets/images/giveaway-couple.png" alt="Two excited learners celebrating with a laptop" style="-webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent 100%);mask-image:linear-gradient(to bottom,#000 80%,transparent 100%)" class="absolute bottom-0 right-[4%] h-[88%] w-auto object-contain object-bottom" width="433" height="390">
+          <img src="/assets/images/giveaway-laptop.png" alt="A laptop, one of the prizes to be won" class="absolute bottom-[6%] left-[2%] sm:left-[6%] w-[52%] max-w-[300px] h-auto -rotate-6 drop-shadow-[0_18px_24px_rgba(60,30,120,0.25)]" width="726" height="586">
+          <span class="absolute top-[14%] right-[6%] px-3.5 py-2 rounded-full bg-white text-xs font-bold shadow-sm rotate-3">Laptops + more to win</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. TESTIMONIALS -->
+<section id="testimonials" class="py-20 md:py-28 bg-[#F4F4F5]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-2xl mx-auto mb-12 space-y-3">
+      <h2 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight">Success stories from our community</h2>
+      <p class="text-sm sm:text-base text-gray-600">Real posts from real learners. Tap any card to see it where it was posted.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="testimonials-grid"></div>
+  </div>
+</section>
+
+<!-- 8. VALUE -->
+<section id="value" class="py-20 md:py-28 bg-[#FAFAFA]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mb-12 space-y-3">
+      <span class="text-xs font-semibold uppercase tracking-wider text-[#9B7641]">What you get</span>
+      <h2 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight leading-tight">If you are selected, you get a <span class="text-[#9B7641]">₦380,000</span> programme on scholarship. You only pay for your certificate.</h2>
+      <p class="text-base text-gray-600 leading-relaxed">₦380,000 is the normal value of the programme. For Cohort 2, your training is covered by the scholarship. No extra fee. MTL will not ask you for any registration fee later.</p>
+    </div>
+    <div class="grid lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-7">
+        <p class="text-sm font-bold mb-3">This is what you will be getting:</p>
+        <ul class="divide-y divide-[#EAE8E3] rounded-3xl bg-white border border-[#EAE8E3] overflow-hidden" id="value-list"></ul>
+      </div>
+      <div class="lg:col-span-5 rounded-3xl bg-white border border-[#EAE8E3] p-6 sm:p-8 lg:mt-8">
+        <p class="text-xs font-semibold uppercase tracking-wider text-[#9B7641] mb-4">The numbers</p>
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between gap-4"><span class="font-semibold">Programme value</span><span class="font-semibold" id="receipt-value">₦380,000</span></div>
+          <div class="flex justify-between gap-4"><span class="text-gray-600">Training</span><span class="font-bold text-emerald-600">On scholarship</span></div>
+        </div>
+        <div class="border-t border-dashed border-gray-300 mt-4 pt-4 flex items-end justify-between"><span class="font-semibold text-gray-500">Certificate payment</span><span class="text-4xl font-extrabold summary-fee">₦17,500</span></div>
+        <a href="#apply" class="mt-6 inline-flex items-center justify-center w-full gap-2 px-6 py-3.5 rounded-full bg-[#111624] hover:bg-[#232938] text-white text-sm font-semibold transition-all">Apply for the scholarship →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. SCHOLARSHIP APPLICATION -->
+<section id="apply" class="py-20 md:py-28 bg-white border-y border-[#EAE8E3]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+      <div class="lg:col-span-5 space-y-7 lg:sticky lg:top-28">
+        <div class="space-y-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[#9B7641]">Scholarship application</span>
+          <h2 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight leading-tight">Why should we give you this scholarship?</h2>
+          <p class="text-base text-gray-600 leading-relaxed">There are <strong class="text-[#111624]">100 scholarship slots available for each learning track</strong>. They are not handed to whoever registers first. Tell us your story: applications are considered through MoonTechLife's selection process, based on the strength of your reasoning.</p>
+        </div>
+        <div>
+          <p class="text-xs font-bold uppercase tracking-wider text-gray-700 mb-3">What to tell us</p>
+          <ol class="space-y-4" id="prompts"></ol>
+        </div>
+        <div id="eligibility-block" class="hidden rounded-2xl bg-[#FEF3D6] p-5"><p class="text-xs font-bold uppercase tracking-wider text-[#946300] mb-2">Eligibility</p><ul class="space-y-1.5 text-sm text-gray-800" id="eligibility-list"></ul></div>
+        <p id="selection-note" class="hidden text-sm text-gray-600"></p>
+        <p class="text-xs text-gray-500">Applying does not guarantee a scholarship.</p>
+      </div>
+
+      <div class="lg:col-span-7 relative">
+    <div id="webinar-offer" class="hidden mb-4 lg:mb-0 lg:absolute lg:inset-0 lg:z-10 lg:overflow-y-auto lg:p-4">
+      <div class="rounded-3xl bg-[#FEF3D6] border border-[#EBDDB4] shadow-xl p-6 sm:p-8">
+      <div class="space-y-5">
+        <div class="space-y-3">
+          <span class="inline-flex px-3 py-1 rounded-full text-xs font-semibold bg-white text-[#946300]">Webinar attendees</span>
+          <h3 class="text-2xl sm:text-3xl font-extrabold tracking-tight leading-tight">You joined the webinar, so you can skip the application.</h3>
+          <p class="text-sm sm:text-base text-gray-700 leading-relaxed">For the next 48 hours, you can secure your seat in the 100 Days Tech Challenge scholarship without applying like everybody else.</p>
+        </div>
+        <div class="space-y-4">
+          <div id="seat-countdown" class="flex gap-2"></div>
+          <p id="seat-timer-note" class="text-sm font-bold"></p>
+          <button type="button" id="seat-open" class="w-full sm:w-auto px-8 py-4 rounded-full bg-[#111624] hover:bg-[#232938] text-white font-semibold text-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed">Secure my seat</button>
+        </div>
+      </div>
+      <div id="seat-form-wrap" class="hidden mt-8 pt-8 border-t border-[#E4D8BC]">
+        <form id="seat-form" novalidate class="space-y-5 max-w-2xl">
+          <fieldset><legend class="text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">Your path</legend><div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="seat-track-options"></div></fieldset>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div class="sm:col-span-2"><label for="seat-name" class="block text-xs font-semibold text-gray-700 mb-1">Full name</label><input id="seat-name" type="text" autocomplete="name" class="w-full px-4 py-3 rounded-2xl bg-white border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#9B7641]/40"></div>
+            <div><label for="seat-email" class="block text-xs font-semibold text-gray-700 mb-1">Email address</label><input id="seat-email" type="email" autocomplete="email" class="w-full px-4 py-3 rounded-2xl bg-white border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#9B7641]/40"></div>
+            <div><label for="seat-phone" class="block text-xs font-semibold text-gray-700 mb-1">Phone number</label><input id="seat-phone" type="tel" autocomplete="tel" class="w-full px-4 py-3 rounded-2xl bg-white border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#9B7641]/40"></div>
+          </div>
+          <label class="flex items-start gap-3 text-xs text-gray-700 leading-relaxed cursor-pointer"><input id="seat-consent" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#9B7641]"><span>I agree to the <a href="terms.html" target="_blank" rel="noopener" class="underline font-semibold">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener" class="underline font-semibold">Privacy Policy</a>.</span></label>
+          <p id="seat-error" role="alert" class="hidden text-xs text-red-600 font-semibold"></p>
+          <button type="submit" id="seat-submit" class="px-8 py-4 rounded-full bg-[#111624] hover:bg-[#232938] text-white font-semibold text-sm transition-all disabled:opacity-60 disabled:cursor-not-allowed"><span id="seat-submit-text">Continue to payment</span></button>
+          <p class="text-xs text-gray-600">Next you pay the <span class="summary-fee font-bold">₦17,500</span> certificate fee to secure your seat.</p>
+        </form>
+      </div>
+      <div id="seat-success" class="hidden mt-8 pt-8 border-t border-[#E4D8BC] text-center space-y-3">
+        <div class="w-14 h-14 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto text-xl">✓</div>
+        <h4 class="text-xl font-extrabold">Seat secured</h4>
+        <p class="text-sm text-gray-700 max-w-md mx-auto" id="seat-success-text"></p>
+        <p class="text-xs text-gray-500">Reference: <span id="seat-ref" class="font-mono"></span></p>
+        <a href="#" id="seat-whatsapp" target="_blank" rel="noopener noreferrer" class="inline-flex px-6 py-3.5 rounded-full bg-[#111624] text-white text-sm font-semibold">Follow the MTL channel on WhatsApp</a>
+      </div>
+    </div>
+      </div>
+      <div id="application-panel" class="rounded-3xl bg-[#FAFAFA] border border-[#EAE8E3] p-6 sm:p-9 transition-all">
+        <div id="checkout-form-view">
+          <h3 class="text-xl font-extrabold mb-1">Your application</h3>
+          <p class="text-sm text-gray-600 mb-6">Takes about five minutes. Be honest and specific.</p>
+          <form id="checkout-form" novalidate class="space-y-6">
+            <fieldset><legend class="text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">1. Your path</legend><div class="grid grid-cols-2 sm:grid-cols-3 gap-2" id="track-options"></div></fieldset>
+            <div class="space-y-3">
+              <p class="text-xs font-bold uppercase tracking-wider text-gray-700">2. About you</p>
+              <div class="grid sm:grid-cols-2 gap-3">
+                <div class="sm:col-span-2"><label for="co-name" class="block text-xs font-semibold text-gray-700 mb-1">Full name</label><input id="co-name" type="text" autocomplete="name" placeholder="e.g. Chukwudi Okafor" class="w-full px-4 py-3 rounded-2xl bg-white border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#9B7641]/40 focus:border-[#9B7641]"></div>
+                <div><label for="co-email" class="block text-xs font-semibold text-gray-700 mb-1">Email address</label><input id="co-email" type="email" autocomplete="email" placeholder="you@example.com" class="w-full px-4 py-3 rounded-2xl bg-white border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#9B7641]/40 focus:border-[#9B7641]"></div>
+                <div><label for="co-phone" class="block text-xs font-semibold text-gray-700 mb-1">WhatsApp / phone number</label><input id="co-phone" type="tel" autocomplete="tel" placeholder="+234 801 234 5678" class="w-full px-4 py-3 rounded-2xl bg-white border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#9B7641]/40 focus:border-[#9B7641]"></div>
+              </div>
+            </div>
+            <div>
+              <label for="co-reason" class="block text-xs font-bold uppercase tracking-wider text-gray-700 mb-2">3. Why should we give you this scholarship?</label>
+              <textarea id="co-reason" rows="8" placeholder="Tell us about your circumstances, what you hope to achieve, and how this support would change your learning journey." class="w-full px-4 py-3 rounded-2xl bg-white border border-gray-200 text-sm leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#9B7641]/40 focus:border-[#9B7641]"></textarea>
+              <div class="flex justify-between text-xs text-gray-500 mt-1.5"><span id="reason-hint"></span><span id="reason-count">0</span></div>
+            </div>
+            <label class="flex items-start gap-3 text-xs text-gray-600 leading-relaxed cursor-pointer"><input id="co-consent" type="checkbox" class="mt-0.5 w-4 h-4 accent-[#9B7641]"><span>I confirm my application is truthful, and I agree to the <a href="terms.html" target="_blank" rel="noopener" class="font-semibold text-[#9B7641] hover:underline">Terms</a> and <a href="privacy.html" target="_blank" rel="noopener" class="font-semibold text-[#9B7641] hover:underline">Privacy Policy</a>.</span></label>
+            <p id="checkout-error" role="alert" class="hidden text-xs text-red-600 font-semibold text-center"></p>
+            <button type="submit" id="checkout-submit" class="w-full py-4 rounded-full bg-[#111624] hover:bg-[#232938] text-white font-semibold text-sm sm:text-base transition-all shadow-md disabled:opacity-60 disabled:cursor-not-allowed"><span id="checkout-submit-text">Submit my application</span></button>
+          </form>
+        </div>
+        <div id="checkout-success-view" class="hidden py-6 text-center space-y-4">
+          <div class="w-16 h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto text-2xl">✓</div>
+          <h3 class="text-2xl font-extrabold" id="success-title">Application received</h3>
+          <p class="text-sm text-gray-600 leading-relaxed max-w-md mx-auto" id="success-text"></p>
+          <p class="text-xs text-gray-500" id="success-ref-wrap" hidden>Reference: <span id="success-ref" class="font-mono"></span></p>
+          <div class="flex flex-col sm:flex-row gap-3 justify-center pt-2"><a href="#" id="success-whatsapp" target="_blank" rel="noopener noreferrer" class="px-6 py-3.5 rounded-full bg-[#111624] text-white text-sm font-semibold">Follow the MTL channel on WhatsApp</a><a href="mailto:Team@moontechlife.com" class="px-6 py-3.5 rounded-full bg-white border border-gray-300 text-sm font-semibold">Need help? Email us</a></div>
+        </div>
+        <div id="checkout-closed-view" class="hidden py-6 text-center space-y-4">
+          <div class="w-16 h-16 bg-[#FEF3D6] text-[#946300] rounded-full flex items-center justify-center mx-auto text-2xl">★</div>
+          <h3 class="text-2xl font-extrabold" id="closed-title">Applications are closed</h3>
+          <p class="text-sm text-gray-600 leading-relaxed" id="closed-text">Follow our community channels to hear about the next cohort.</p>
+          <a href="#" id="closed-whatsapp" target="_blank" rel="noopener noreferrer" class="inline-flex px-6 py-3.5 rounded-full bg-[#111624] text-white text-sm font-semibold">Follow the MTL channel on WhatsApp</a>
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10. FAQ -->
+<section id="faq" class="py-20 md:py-28 bg-[#FAFAFA]">
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center space-y-3 mb-12"><span class="text-xs font-semibold uppercase tracking-wider text-[#9B7641]">Questions</span><h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight">Everything you need to know before you apply</h2></div>
+    <div class="space-y-3" id="faq-list"></div>
+    <p class="text-center text-sm text-gray-500 mt-8">Unsure? <a href="#" id="faq-whatsapp" target="_blank" rel="noopener noreferrer" class="font-semibold text-[#9B7641] hover:underline">Talk to us on our WhatsApp channel</a></p>
+  </div>
+</section>
+
+<!-- 11. FINAL CTA -->
+<section class="pb-20 bg-[#FAFAFA]">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="rounded-3xl bg-[#FEF3D6] px-6 py-14 sm:px-14 text-center space-y-5">
+      <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">Your 100 days start with one application.</h2>
+      <p class="text-sm sm:text-base text-gray-700 max-w-xl mx-auto">A skill, AI, a portfolio, a community and a chance at a laptop. Tell us why you deserve a place.</p>
+      <a href="#apply" class="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-[#111624] hover:bg-[#232938] text-white text-sm font-semibold shadow-md transition-all">Apply for the scholarship
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<div id="sticky-cta" class="md:hidden fixed bottom-0 inset-x-0 z-30 translate-y-full transition-transform duration-300 bg-white/95 backdrop-blur border-t border-[#EAE8E3] px-4 py-3">
+  <a href="#apply" class="flex items-center justify-center w-full py-3.5 rounded-full bg-[#111624] text-white text-sm font-semibold">Apply for the scholarship</a>
+</div>
+<div id="footer-placeholder"></div>
+<div id="modal-placeholder"></div>
+
+<script type="module">
+  import { renderNavbar } from '/src/components/Navbar.js';
+  import { renderFooter } from '/src/components/Footer.js';
+  import { renderRegistrationModal } from '/src/components/RegistrationModal.js';
+  import '/src/scripts/main.js';
+  import { initScholarshipPage } from '/src/scripts/scholarship.js';
+  document.getElementById('navbar-placeholder').innerHTML = renderNavbar('');
+  document.getElementById('footer-placeholder').innerHTML = renderFooter();
+  document.getElementById('modal-placeholder').innerHTML = renderRegistrationModal();
+  initScholarshipPage();
+</script>
+</body>
+</html>

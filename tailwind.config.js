@@ -7,6 +7,7 @@ export default {
     "./course-detail.html",
     "./about.html",
     "./contact.html",
+    "./scholarship.html",
     "./src/**/*.{js,ts,jsx,tsx,html}",
   ],
   theme: {
