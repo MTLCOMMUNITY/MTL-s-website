@@ -363,7 +363,7 @@ async function onSubmit(e) {
     await loadFlutterwave();
     window.FlutterwaveCheckout({
       public_key: SCHOLARSHIP.flutterwavePublicKey,
-      tx_ref: p.ref, amount: SCHOLARSHIP.certificateFee, currency: SCHOLARSHIP.currency,
+      tx_ref: p.ref, amount: SCHOLARSHIP.testChargeAmount || SCHOLARSHIP.certificateFee, currency: SCHOLARSHIP.currency,
       payment_options: 'card,banktransfer,ussd',
       customer: { email: p.email, phone_number: p.phone, name: p.name },
       meta: { track: track.id, track_title: track.title, cohort: 'cohort-2' },
@@ -466,7 +466,7 @@ async function onSeatSubmit(e) {
     if (!res.ok || data.success === false) throw new Error('We could not save your details. Please try again, or email Team@moontechlife.com.');
     await loadFlutterwave();
     window.FlutterwaveCheckout({
-      public_key: SCHOLARSHIP.flutterwavePublicKey, tx_ref: ref, amount: SCHOLARSHIP.certificateFee, currency: SCHOLARSHIP.currency,
+      public_key: SCHOLARSHIP.flutterwavePublicKey, tx_ref: ref, amount: SCHOLARSHIP.testChargeAmount || SCHOLARSHIP.certificateFee, currency: SCHOLARSHIP.currency,
       payment_options: 'card,banktransfer,ussd',
       customer: { email, phone_number: phone, name },
       meta: { type: 'webinar-seat', track: track.id, track_title: track.title, cohort: 'cohort-2' },
