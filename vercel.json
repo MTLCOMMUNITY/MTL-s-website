@@ -1,4 +1,7 @@
 {
+  "rewrites": [
+    { "source": "/scholarship", "destination": "/scholarship.html" }
+  ],
   "headers": [
     {
       "source": "/(.*)",
