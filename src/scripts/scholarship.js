@@ -369,10 +369,20 @@ async function onSubmit(e) {
       meta: { track: track.id, track_title: track.title, cohort: 'cohort-2' },
       customizations: { title: 'MoonTechLife', description: '100 Days Tech Challenge certificate (Cohort 2)', logo: `${location.origin}/assets/images/logo-header.png` },
       // The client callback is NOT proof of payment. The webhook verifies it server-side.
-      callback: (r) => { setBusy(false); if (r && (r.status === 'successful' || r.status === 'completed')) showSuccess(p.email, p.ref, true); else showError('Your application was sent, but payment was not completed.'); },
+      callback: (r) => { setBusy(false); if (r && (r.status === 'successful' || r.status === 'completed')) { confirmPayment(r); showSuccess(p.email, p.ref, true); } else showError('Your application was sent, but payment was not completed.'); },
       onclose: () => setBusy(false),
     });
   } catch (ex) { showError(ex.message); setBusy(false); }
+}
+
+
+// Tell our server a payment finished. The server re-checks it with Flutterwave; the page is never trusted.
+function confirmPayment(r) {
+  try {
+    const id = r && (r.transaction_id || r.id), ref = r && r.tx_ref;
+    if (!id || !ref) return;
+    fetch('/api/confirm-payment', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ transaction_id: id, tx_ref: ref }) }).catch(() => {});
+  } catch (e) { /* never block the success screen */ }
 }
 
 function initReasonCount() {
@@ -475,6 +485,7 @@ async function onSeatSubmit(e) {
       callback: (r) => {
         reset();
         if (r && (r.status === 'successful' || r.status === 'completed')) {
+          confirmPayment(r);
           $('seat-form-wrap').classList.add('hidden'); $('seat-success').classList.remove('hidden');
           $('seat-success-text').textContent = `Thank you, ${name.split(' ')[0]}. We are confirming your payment and will contact ${email} with your next steps.`;
           $('seat-ref').textContent = ref;
