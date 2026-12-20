@@ -22,6 +22,8 @@ async function sheet(payload) {
   return j;
 }
 
+const esc = (x) => String(x ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
 async function send({ to, subject, html, text, key }) {
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -72,14 +74,14 @@ export async function processVerified(v) {
     } else if (rec.role === 'held') {
       await send({
         to: process.env.ADMIN_EMAIL, subject: 'ACTION: chosen laptop winner paid but is not first', key: `h-${v.id}`,
-        html: `<p>${name} (${email}) paid but another real payment was confirmed before them. Email 1 was NOT sent. Reference ${rec.ref}, ${trackTitle}. Decide what to do, then send the right email yourself.</p>`,
+        html: `<p>${esc(name)} (${esc(email)}) paid but another real payment was confirmed before them. Email 1 was NOT sent. Reference ${esc(rec.ref)}, ${esc(trackTitle)}. Decide what to do, then send the right email yourself.</p>`,
         text: `${name} (${email}) paid but another real payment was confirmed before them. Email 1 was NOT sent. Reference ${rec.ref}, ${trackTitle}.`,
       });
     } else {
       const m = renderEmail(rec.role === 'first' ? 'first' : 'standard', vars);
       await send({ to: email, ...m, key: `p-${v.id}` });
       if (rec.role === 'first') {
-        await send({ to: process.env.ADMIN_EMAIL, subject: 'Laptop winner paid and was emailed', key: `a-${v.id}`, html: `<p>${name} (${email}) paid first. Reference ${rec.ref}.</p>`, text: `${name} (${email}) paid first. Reference ${rec.ref}.` });
+        await send({ to: process.env.ADMIN_EMAIL, subject: 'Laptop winner paid and was emailed', key: `a-${v.id}`, html: `<p>${esc(name)} (${esc(email)}) paid first. Reference ${esc(rec.ref)}.</p>`, text: `${name} (${email}) paid first. Reference ${rec.ref}.` });
       }
     }
     await sheet({ action: 'markEmailed', txId: String(v.id) });

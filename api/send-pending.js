@@ -1,5 +1,6 @@
 // Sends confirmation emails for payments already recorded in the sheet but not yet emailed
 // (used after Resend is verified). Protected by the sheet token. POST with header x-admin-token.
+import { timingSafeEqual } from 'node:crypto';
 import { renderEmail } from './_emails.js';
 
 async function sheet(payload) {
@@ -9,8 +10,10 @@ async function sheet(payload) {
   return j;
 }
 
+const same = (a, b) => { const x = Buffer.from(String(a || '')), y = Buffer.from(String(b || '')); return x.length === y.length && timingSafeEqual(x, y); };
+
 export default async function handler(req, res) {
-  if (req.method !== 'POST' || !process.env.SHEET_TOKEN || req.headers['x-admin-token'] !== process.env.SHEET_TOKEN) return res.status(401).end();
+  if (req.method !== 'POST' || !process.env.SHEET_TOKEN || !same(req.headers['x-admin-token'], process.env.SHEET_TOKEN)) return res.status(401).end();
   if (!process.env.RESEND_API_KEY || !process.env.MAIL_FROM) return res.status(500).json({ error: 'Resend not configured' });
   const { pending } = await sheet({ action: 'pending' });
   const results = [];
