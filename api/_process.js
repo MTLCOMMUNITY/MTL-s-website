@@ -43,7 +43,11 @@ export async function processVerified(v) {
     const trackTitle = meta.track_title || trackId;
     const email = String(v.customer?.email || '').trim();
     const name = String(v.customer?.name || '').trim();
-    const real = Number(v.amount) >= FEE;
+    // Team test payers (env EXEMPT_TEST_EMAILS, comma separated): treated as a test for counting (no laptop, no real
+    // reference number used), but they receive the normal student email so the team can see exactly what students get.
+    const exemptList = String(process.env.EXEMPT_TEST_EMAILS || '').toLowerCase().split(',').map((x) => x.trim()).filter(Boolean);
+    const exempt = exemptList.includes(email.toLowerCase());
+    const real = Number(v.amount) >= FEE && !exempt;
 
     const rec = await sheet({
       action: 'record', txId: String(v.id), txRef: v.tx_ref, paidAt: v.created_at, name, email, phone: v.customer?.phone_number || '',
@@ -52,14 +56,16 @@ export async function processVerified(v) {
     });
     if (rec.emailed) return { duplicate: true };
 
-    const vars = { firstName: name.split(/\s+/)[0] || 'there', track: trackTitle, ref: rec.ref || 'MTL TEST 000' };
+    const vars = { firstName: name.split(/\s+/)[0] || 'there', track: trackTitle, ref: exempt ? `MTL ${CODES[trackId] || 'GEN'} 000` : (rec.ref || 'MTL TEST 000') };
 
     if (!emailReady) {
       // Resend not set up yet: payment is recorded in the sheet, emails are sent later via /api/send-pending.
       console.warn('email skipped (Resend not configured), recorded', rec.ref);
       return { recorded: true, emailPending: true };
     }
-    if (!real) {
+    if (exempt) {
+      await send({ to: email, ...renderEmail('standard', vars), key: `e-${v.id}` });
+    } else if (!real) {
       // Test or underpaid: email only the admin, never counts toward references or the laptop.
       const m = renderEmail('standard', vars, { testBanner: `TEST payment of ₦${Number(v.amount)} from ${email}. Real students never see this banner.` });
       await send({ to: process.env.ADMIN_EMAIL || email, ...m, key: `t-${v.id}` });

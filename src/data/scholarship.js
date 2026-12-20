@@ -6,7 +6,7 @@ export const SCHOLARSHIP = {
   cohortLabel: '100 Days Tech Challenge · Cohort 2',
   currency: 'NGN',
   certificateFee: 17500,          // certificate payment (established arrangement)
-  testChargeAmount: 300,          // TEST ONLY: amount Flutterwave actually charges. Set to null to charge the real fee.
+  testChargeAmount: null,         // set to a number ONLY for testing; null charges the real fee
   valueNaira: 380000,             // normal programme value shown on the page
 
   // ---- URGENCY (hero) ----
