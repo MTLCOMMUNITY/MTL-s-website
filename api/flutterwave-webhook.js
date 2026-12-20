@@ -33,7 +33,8 @@ async function send({ to, subject, html, text, key }) {
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
   if (!process.env.FLW_SECRET_HASH || req.headers['verif-hash'] !== process.env.FLW_SECRET_HASH) return res.status(401).end();
-  const need = ['FLW_SECRET_KEY', 'RESEND_API_KEY', 'MAIL_FROM', 'ADMIN_EMAIL', 'SHEET_URL', 'SHEET_TOKEN'];
+  const need = ['FLW_SECRET_KEY', 'SHEET_URL', 'SHEET_TOKEN'];
+  const emailReady = !!(process.env.RESEND_API_KEY && process.env.MAIL_FROM);
   if (need.some((k) => !process.env[k])) { console.error('missing env', need.filter((k) => !process.env[k])); return res.status(500).end(); }
 
   const data = (req.body || {}).data || {};
@@ -64,10 +65,15 @@ export default async function handler(req, res) {
 
     const vars = { firstName: name.split(/\s+/)[0] || 'there', track: trackTitle, ref: rec.ref || 'MTL TEST 000' };
 
+    if (!emailReady) {
+      // Resend not set up yet: payment is recorded in the sheet, emails are sent later via /api/send-pending.
+      console.warn('email skipped (Resend not configured), recorded', rec.ref);
+      return res.status(200).json({ recorded: true, emailPending: true });
+    }
     if (!real) {
       // Test or underpaid: email only the admin, never counts toward references or the laptop.
       const m = renderEmail('standard', vars, { testBanner: `TEST payment of ₦${Number(v.amount)} from ${email}. Real students never see this banner.` });
-      await send({ to: process.env.ADMIN_EMAIL, ...m, key: `t-${v.id}` });
+      await send({ to: process.env.ADMIN_EMAIL || email, ...m, key: `t-${v.id}` });
     } else if (rec.role === 'held') {
       await send({
         to: process.env.ADMIN_EMAIL, subject: 'ACTION: chosen laptop winner paid but is not first', key: `h-${v.id}`,
