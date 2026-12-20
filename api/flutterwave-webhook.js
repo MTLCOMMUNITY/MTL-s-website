@@ -32,22 +32,23 @@ async function send({ to, subject, html, text, key }) {
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).end();
-  if (!process.env.FLW_SECRET_HASH || req.headers['verif-hash'] !== process.env.FLW_SECRET_HASH) return res.status(401).end();
+  console.log('webhook hit', { event: (req.body || {}).event, ref: ((req.body || {}).data || {}).tx_ref, hasHashHeader: !!req.headers['verif-hash'] });
+  if (!process.env.FLW_SECRET_HASH || req.headers['verif-hash'] !== process.env.FLW_SECRET_HASH) { console.warn('webhook rejected: secret hash missing or does not match'); return res.status(401).end(); }
   const need = ['FLW_SECRET_KEY', 'SHEET_URL', 'SHEET_TOKEN'];
   const emailReady = !!(process.env.RESEND_API_KEY && process.env.MAIL_FROM);
   if (need.some((k) => !process.env[k])) { console.error('missing env', need.filter((k) => !process.env[k])); return res.status(500).end(); }
 
   const data = (req.body || {}).data || {};
-  if (!data.id || typeof data.tx_ref !== 'string' || !data.tx_ref.startsWith(TX_PREFIX)) return res.status(200).json({ ignored: true });
+  if (!data.id || typeof data.tx_ref !== 'string' || !data.tx_ref.startsWith(TX_PREFIX)) { console.warn('webhook ignored: not an MTL-C2 charge'); return res.status(200).json({ ignored: true }); }
 
   try {
     // Never trust the payload: ask Flutterwave directly.
     const vr = await fetch(`https://api.flutterwave.com/v3/transactions/${encodeURIComponent(data.id)}/verify`, {
       headers: { Authorization: `Bearer ${process.env.FLW_SECRET_KEY}` },
     });
-    if (!vr.ok) return res.status(502).end();
+    if (!vr.ok) { console.error('flutterwave verify failed', vr.status); return res.status(502).end(); }
     const v = (await vr.json()).data || {};
-    if (v.status !== 'successful' || v.currency !== 'NGN' || v.tx_ref !== data.tx_ref) return res.status(200).json({ ignored: 'not_successful' });
+    if (v.status !== 'successful' || v.currency !== 'NGN' || v.tx_ref !== data.tx_ref) { console.warn('webhook ignored: not successful', v.status, v.currency); return res.status(200).json({ ignored: 'not_successful' }); }
 
     const meta = v.meta || data.meta || {};
     const trackId = meta.track || '';
