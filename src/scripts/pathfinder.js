@@ -89,14 +89,14 @@ export function initPathFinder({ root, tracks, icon, esc, onChoose, onSeeLearn }
   const arrow = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>';
 
   function frame(inner) {
-    root.innerHTML = `<div class="rounded-[2rem] bg-[#EDE4FF] p-6 sm:p-10 lg:p-12 relative overflow-hidden"><div class="max-w-3xl mx-auto" id="pf-body" aria-live="polite">${inner}</div></div>`;
+    root.innerHTML = `<div class="rounded-[2rem] bg-[#DDF9FF] p-6 sm:p-10 lg:p-12 relative overflow-hidden"><div class="max-w-3xl mx-auto" id="pf-body" aria-live="polite">${inner}</div></div>`;
   }
 
   function intro() {
     step = -1; answers = [];
     frame(`
       <div class="text-center space-y-4">
-        <span class="inline-flex px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-[#6B46C1]">Path finder</span>
+        <span class="inline-flex px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-[#0F6B80]">Path finder</span>
         <h2 class="text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight leading-tight">Not sure which path is yours?</h2>
         <p class="text-base text-gray-700 leading-relaxed max-w-xl mx-auto">Answer ${QUESTIONS.length} quick questions about how you think and work. We will point you to the path that fits you best. It takes about two minutes and there are no right or wrong answers.</p>
         <div class="pt-2"><button type="button" id="pf-start" class="${dark}">Start the path finder ${arrow}</button></div>
@@ -137,7 +137,7 @@ export function initPathFinder({ root, tracks, icon, esc, onChoose, onSeeLearn }
     frame(`
       <div class="space-y-7">
         <div class="text-center space-y-3">
-          <span class="inline-flex px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-[#6B46C1]">Your best fit</span>
+          <span class="inline-flex px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-[#0F6B80]">Your best fit</span>
           <div class="flex items-center justify-center gap-4"><span class="flex w-14 h-14 rounded-2xl items-center justify-center" style="background:${t.tint}">${icon(t.icon, 'w-7 h-7')}</span>
             <h3 class="text-3xl sm:text-4xl font-extrabold tracking-tight" id="pf-result" tabindex="-1">${esc(t.title)}</h3></div>
           <p class="text-base text-gray-700 leading-relaxed max-w-xl mx-auto">${esc(t.intro)}</p>
