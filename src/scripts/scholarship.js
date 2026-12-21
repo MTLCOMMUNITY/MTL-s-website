@@ -2,6 +2,7 @@ import {
   SCHOLARSHIP, SHOW_PLACEHOLDERS, tracks, whatYouGet, applicationPrompts,
   awardNightVideo, videoTestimonials, screenshotTestimonials, faqs,
 } from '../data/scholarship.js';
+import { initPathFinder } from './pathfinder.js';
 import { homeTestimonials } from '../data/testimonials.js';
 import { WEB3FORMS_ACCESS_KEY } from '../components/RegistrationModal.js';
 
@@ -516,6 +517,19 @@ export function initScholarshipPage() {
   renderDemand();
   initCountdown();
   renderPaths();
+  initPathFinder({
+    root: $('path-finder-root'), tracks, icon, esc,
+    onChoose: (id) => {
+      selectTrack(id);
+      const seatRadio = document.querySelector(`input[name="seat-track"][value="${CSS.escape(id)}"]`);
+      if (seatRadio) { seatRadio.checked = true; seat.trackId = id; }
+      $('apply')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+    onSeeLearn: (id) => {
+      document.querySelector(`.path-tab[data-path="${CSS.escape(id)}"]`)?.click();
+      $('paths')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+  });
   renderRewardList();
   renderValue();
   renderAwardVideo();
