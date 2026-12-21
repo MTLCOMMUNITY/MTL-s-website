@@ -89,7 +89,7 @@ export function initPathFinder({ root, tracks, icon, esc, onChoose, onSeeLearn }
   const arrow = '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>';
 
   function frame(inner) {
-    root.innerHTML = `<div class="rounded-[2rem] bg-[#DDF9FF] p-6 sm:p-10 lg:p-12 relative overflow-hidden"><div class="max-w-3xl mx-auto" id="pf-body" aria-live="polite">${inner}</div></div>`;
+    root.innerHTML = `<div class="rounded-[2rem] bg-[#E0E9FE] p-6 sm:p-10 lg:p-12 relative overflow-hidden"><div class="max-w-3xl mx-auto" id="pf-body" aria-live="polite">${inner}</div></div>`;
   }
 
   function intro() {
