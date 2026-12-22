@@ -14,7 +14,7 @@ const COPY = {
       'Congratulations. We have received your application for the MoonTechLife 100 Days Tech Challenge scholarship.',
       'Our team is reviewing your application and will email you shortly with your next step.',
       'Please check your email often, including your spam or promotions folder, so you do not miss our reply.',
-      'Once your application is confirmed, we will tell you the next step to secure your seat.',
+      'Once you are selected, we will tell you the next step to secure your seat.',
       'Good luck.',
       'The MoonTechLife Team',
     ],
