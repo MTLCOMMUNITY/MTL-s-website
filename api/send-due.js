@@ -1,8 +1,8 @@
 // Runs every few minutes (Supabase pg_cron calls it). Safe to call any time or twice: it only does work that is due,
 // and every row is claimed in the database before an email is sent.
 //   1. retries "application received" emails that failed
-//   2. 2 hours after applying: marks the person selected and sends the payment-link email (link valid 24h)
-//   3. about 18 hours after that: one reminder to people who have not paid
+//   2. 12 hours after applying: marks the person selected and sends the payment-link email (link valid 24h)
+//   3. 4 hours before the link expires: one reminder to people who have not paid
 //   4. after 24h: marks unpaid links as expired
 import { db, dbReady } from './_db.js';
 import { sendMail, mailReady } from './_mail.js';
@@ -10,7 +10,7 @@ import { renderApplyEmail, lagosTime } from './_applyEmails.js';
 
 const SELECT_WAIT_HOURS = Number(process.env.SELECT_WAIT_HOURS || 2);
 const PAY_WINDOW_HOURS = Number(process.env.PAY_WINDOW_HOURS || 24);
-const REMINDER_AFTER_HOURS = Number(process.env.REMINDER_AFTER_HOURS || 18);
+const REMINDER_AFTER_HOURS = Number(process.env.REMINDER_AFTER_HOURS || 20);
 const iso = (ms) => new Date(ms).toISOString();
 const enc = encodeURIComponent;
 const payLink = (t) => `https://www.moontechlife.com/scholarship?pay=${t}`;
