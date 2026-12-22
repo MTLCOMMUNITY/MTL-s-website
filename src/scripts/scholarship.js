@@ -330,7 +330,7 @@ function showSuccess(email, ref, paid) {
   $('success-title').textContent = paid ? 'Application and payment received' : 'Application received';
   $('success-text').textContent = paid
     ? `Thank you. We are confirming your payment and reviewing your application, and we will email ${email} with next steps.`
-    : `Thank you. We read every application. We will email ${email} to let you know the outcome and what to do next.`;
+    : `Thank you. We have received your application and sent a confirmation to ${email}. Please watch your inbox, including spam or promotions, because our reply with your next step will come from team@moontechlife.com.`;
   $('success-ref').textContent = ref; $('success-ref-wrap').hidden = !paid;
   $('checkout-form-view').classList.add('hidden');
   $('checkout-success-view').classList.remove('hidden');
@@ -357,6 +357,11 @@ async function onSubmit(e) {
   try {
     await sendApplication(p);
   } catch (ex) { showError(ex.message); setBusy(false); return; }
+  // Also save it in our database (starts the emails). The copy above already reached the team, so a failure here loses nothing.
+  try {
+    await fetch('/api/apply', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: p.name, email: p.email, phone: p.phone, reason: p.reason, track_id: track.id, ref: p.ref, website: $('co-website')?.value || '' }) });
+  } catch (e) { /* safety copy already sent */ }
 
   if (!paying) { setBusy(false); showSuccess(p.email, p.ref, false); return; }
 
@@ -512,6 +517,55 @@ function initWebinar() {
   seat.timer = setInterval(paintSeatTimer, 1000);
 }
 
+/* ---------- Personal payment link (?pay=TOKEN) ---------- */
+
+async function initPayLink() {
+  const t = new URLSearchParams(location.search).get('pay');
+  if (!t) return false;
+  const show = (title, text, until) => {
+    $('checkout-form-view').classList.add('hidden'); $('checkout-success-view').classList.add('hidden');
+    $('checkout-pay-view').classList.remove('hidden');
+    $('pay-title').textContent = title; $('pay-text').textContent = text; $('pay-until').textContent = until || '';
+  };
+  setApplicationDisabled(false);
+  $('apply').scrollIntoView({ behavior: 'smooth' });
+  show('Checking your link...', '', '');
+  $('pay-btn').classList.add('hidden');
+  let info = null;
+  try { const r = await fetch('/api/pay-info?t=' + encodeURIComponent(t), { cache: 'no-store' }); info = await r.json(); } catch (e) { info = { state: 'error' }; }
+  if (info.state === 'paid') { show('Your seat is already secured', `Your payment for ${info.track} has been received. Check your email for your confirmation.`); return true; }
+  if (info.state === 'pending') { show('Your application is being reviewed', 'We will email you your payment link very soon. Please check your inbox.'); return true; }
+  if (info.state === 'expired') { show('This link has expired', 'The 24 hours for this link are over. Please email Team@moontechlife.com and tell us the email you applied with.'); return true; }
+  if (info.state !== 'ready') { show('We could not open this link', 'Please check that you opened the full link from your email, or email Team@moontechlife.com.'); return true; }
+
+  const until = new Date(info.expiresAt).toLocaleString('en-GB', { timeZone: 'Africa/Lagos', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true });
+  show(`${info.name.split(/\s+/)[0]}, secure your seat`, `You have been selected for ${info.track}. Your training is on scholarship. You only pay ₦${SCHOLARSHIP.certificateFee.toLocaleString('en-NG')} for your certificate, and this payment confirms your seat.`, `Your seat is reserved until ${until} (Lagos time)`);
+  const btn = $('pay-btn'); btn.classList.remove('hidden');
+  const err = (m) => { const e = $('pay-error'); e.textContent = m; e.classList.toggle('hidden', !m); };
+  btn.addEventListener('click', async () => {
+    err(''); if (!SCHOLARSHIP.flutterwavePublicKey) { err('Payments are not switched on yet. Please email Team@moontechlife.com.'); return; }
+    btn.disabled = true;
+    try {
+      await loadFlutterwave();
+      window.FlutterwaveCheckout({
+        public_key: SCHOLARSHIP.flutterwavePublicKey,
+        tx_ref: `${info.ref}-A${Date.now().toString(36)}`, amount: SCHOLARSHIP.testChargeAmount || SCHOLARSHIP.certificateFee, currency: SCHOLARSHIP.currency,
+        payment_options: 'card,banktransfer,ussd',
+        customer: { email: info.email, phone_number: info.phone, name: info.name },
+        meta: { track: info.trackId, track_title: info.track, cohort: 'cohort-2', type: 'application' },
+        customizations: { title: 'MoonTechLife', description: '100 Days Tech Challenge certificate (Cohort 2)', logo: `${location.origin}/assets/images/logo-header.png` },
+        callback: (r) => {
+          btn.disabled = false;
+          if (r && (r.status === 'successful' || r.status === 'completed')) { confirmPayment(r); show('Payment received', `Thank you. Your seat in ${info.track} is being confirmed. We will email ${info.email} shortly.`); btn.classList.add('hidden'); }
+          else err('Payment was not completed. You can try again.');
+        },
+        onclose: () => { btn.disabled = false; },
+      });
+    } catch (ex) { err(ex.message); btn.disabled = false; }
+  });
+  return true;
+}
+
 export function initScholarshipPage() {
   fillStatic();
   renderDemand();
@@ -540,4 +594,5 @@ export function initScholarshipPage() {
   initStickyCta();
   $('checkout-form').addEventListener('submit', onSubmit);
   initWebinar();
+  initPayLink();
 }
