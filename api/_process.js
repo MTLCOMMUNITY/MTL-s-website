@@ -3,6 +3,7 @@
 // Env (Vercel, never client code): FLW_SECRET_KEY, FLW_SECRET_HASH, RESEND_API_KEY, MAIL_FROM,
 // ADMIN_EMAIL, SHEET_URL, SHEET_TOKEN, FIRST_PAYER_EMAIL
 import { renderEmail } from './_emails.js';
+import { markPaid } from './_db.js';
 
 const FEE = 17500;
 const TX_PREFIX = 'MTL-C2';
@@ -56,6 +57,7 @@ export async function processVerified(v) {
       track: trackTitle, trackCode: CODES[trackId] || 'GEN', amount: Number(v.amount), type: meta.type || 'application',
       real, firstPayerEmail: process.env.FIRST_PAYER_EMAIL || '',
     });
+    if (Number(v.amount) >= FEE) await markPaid(v, rec.ref && real ? rec.ref : '');
     if (rec.emailed) return { duplicate: true };
 
     const vars = { firstName: name.split(/\s+/)[0] || 'there', track: trackTitle, ref: exempt ? `MTL ${CODES[trackId] || 'GEN'} 000` : (rec.ref || 'MTL TEST 000') };
