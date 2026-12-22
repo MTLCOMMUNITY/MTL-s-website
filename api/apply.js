@@ -34,7 +34,7 @@ export default async function handler(req, res) {
       // claim first so two requests can never send it twice
       const claim = await db('PATCH', 'applications', `id=eq.${row.id}&received_email_sent_at=is.null`, { received_email_sent_at: new Date().toISOString() });
       if (claim.ok && claim.data && claim.data.length) {
-        try { await sendMail({ to: email, ...renderApplyEmail('received'), key: `rcv-${row.id}` }); }
+        try { await sendMail({ to: email, ...renderApplyEmail('received', { name }), key: `rcv-${row.id}` }); }
         catch (e) { console.error('apply email failed', e.message); await db('PATCH', 'applications', `id=eq.${row.id}`, { received_email_sent_at: null, last_error: String(e.message).slice(0, 200) }); }
       }
     }
