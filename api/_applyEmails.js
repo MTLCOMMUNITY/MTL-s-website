@@ -10,10 +10,10 @@ export const lagosTime = (d) => new Date(d).toLocaleString('en-GB', { timeZone: 
 const COPY = {
   received: {
     subject: 'Application received', preview: 'Now wait for our reply', h1: 'Application received', h2: 'Now wait for our reply',
-    paras: () => [
-      'Hello,',
+    paras: (v) => [
+      `Hello${v.first ? ' ' + v.first : ''},`,
       'Congratulations. We have received your application for the MoonTechLife 100 Days Tech Challenge scholarship.',
-      'Our team is reviewing your application and will email you shortly with your next step.',
+      'Our team is reviewing your application and will get back to you as soon as possible.',
       'Please check your email often, including your spam or promotions folder, so you do not miss our reply.',
       'Once you are selected, we will tell you the next step to secure your seat.',
       'Good luck.',
@@ -23,7 +23,7 @@ const COPY = {
   selected: {
     subject: 'Congratulations, you have been selected', preview: 'Now secure your seat', h1: 'Congratulations 🎉', h2: 'You have been selected',
     paras: (v) => [
-      'Hello,',
+      `Hello${v.first ? ' ' + v.first : ''},`,
       'Congratulations. You have been selected for the MoonTechLife 100 Days Tech Challenge scholarship.',
       'Your training is on scholarship. You will learn free of charge.',
       'To secure your seat, you only pay ₦17,500 for your certificate. This payment confirms your seat.',
@@ -36,7 +36,7 @@ const COPY = {
   reminder: {
     subject: 'Your seat is still waiting', preview: 'But not for long', h1: 'Your seat is waiting', h2: 'Do not let it expire',
     paras: (v) => [
-      'Hello,',
+      `Hello${v.first ? ' ' + v.first : ''},`,
       'You were selected for the MoonTechLife 100 Days Tech Challenge scholarship, but you have not secured your seat yet.',
       'Your training is on scholarship. You only pay ₦17,500 for your certificate to confirm your seat.',
       'BUTTON',
@@ -46,9 +46,16 @@ const COPY = {
   },
 };
 
+// "ADA OBI" or "ada obi" -> "Ada". Empty if no usable name.
+export function firstName(name) {
+  const w = String(name || '').trim().split(/\s+/)[0] || '';
+  if (!/^[\p{L}'-]{2,30}$/u.test(w)) return '';
+  return w.toLowerCase().replace(/(^|[-'])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
+}
+
 export function renderApplyEmail(kind, vars = {}) {
   const c = COPY[kind];
-  const v = { until: esc(vars.until || ''), link: vars.link || '' };
+  const v = { until: esc(vars.until || ''), link: vars.link || '', first: esc(firstName(vars.name)) };
   const btn = `<p style="margin:6px 0 22px;"><a href="${esc(v.link)}" style="display:inline-block;background:#111624;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;padding:14px 28px;border-radius:999px;">Pay ₦17,500 and secure your seat</a></p><p style="margin:0 0 16px;font-size:13px;color:#666;word-break:break-all;">Or open this link: ${esc(v.link)}</p>`;
   const paras = c.paras(v);
   const body = paras.map((p) => {
