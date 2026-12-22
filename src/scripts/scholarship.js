@@ -285,7 +285,7 @@ function validate() {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return 'Please enter a valid email address.';
   if (phone.replace(/\D/g, '').length < 10) return 'Please enter a valid phone number.';
   if (reason.length < SCHOLARSHIP.minReasonLength) return `Please tell us a little more (at least ${SCHOLARSHIP.minReasonLength} characters).`;
-  if (!$('co-consent').checked) return 'Please confirm and accept the Terms and Privacy Policy to continue.';
+  if (!$('co-consent').checked) return 'Please tick the box to confirm, including the ₦17,500 certificate fee, and accept the Terms and Privacy Policy.';
   return '';
 }
 
