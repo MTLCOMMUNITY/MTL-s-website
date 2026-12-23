@@ -360,7 +360,7 @@ async function onSubmit(e) {
   // Also save it in our database (starts the emails). The copy above already reached the team, so a failure here loses nothing.
   try {
     await fetch('/api/apply', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: p.name, email: p.email, phone: p.phone, reason: p.reason, track_id: track.id, ref: p.ref, website: $('co-website')?.value || '' }) });
+      body: JSON.stringify({ name: p.name, email: p.email, phone: p.phone, reason: p.reason, track_id: track.id, ref: p.ref, ref_code: currentReferral(), website: $('co-website')?.value || '' }) });
   } catch (e) { /* safety copy already sent */ }
 
   if (!paying) { setBusy(false); showSuccess(p.email, p.ref, false); return; }
@@ -517,6 +517,31 @@ function initWebinar() {
   seat.timer = setInterval(paintSeatTimer, 1000);
 }
 
+/* ---------- Influencer referral (?ref=CODE) ---------- */
+
+const REF_KEY = 'mtl_ref';
+const REF_DAYS = 30;
+// Remembers the last influencer link this visitor came through (for 30 days) and counts the visit once per session.
+function captureReferral() {
+  try {
+    const code = (new URLSearchParams(location.search).get('ref') || '').trim();
+    if (/^[A-Za-z0-9_-]{1,64}$/.test(code)) {
+      localStorage.setItem(REF_KEY, JSON.stringify({ code, at: Date.now() }));
+      if (sessionStorage.getItem('mtl_ref_counted') !== code) {
+        sessionStorage.setItem('mtl_ref_counted', code);
+        fetch('/api/ref-click', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ref: code }) }).catch(() => {});
+      }
+    }
+  } catch (e) { /* storage blocked: referral not remembered */ }
+}
+function currentReferral() {
+  try {
+    const v = JSON.parse(localStorage.getItem(REF_KEY) || 'null');
+    if (v && /^[A-Za-z0-9_-]{1,64}$/.test(v.code) && Date.now() - v.at < REF_DAYS * 864e5) return v.code;
+  } catch (e) { /* ignore */ }
+  return '';
+}
+
 /* ---------- Personal payment link (?pay=TOKEN) ---------- */
 
 async function initPayLink() {
@@ -595,4 +620,5 @@ export function initScholarshipPage() {
   $('checkout-form').addEventListener('submit', onSubmit);
   initWebinar();
   initPayLink();
+  captureReferral();
 }

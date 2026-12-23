@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { db, dbReady, TRACKS } from './_db.js';
 import { sendMail, mailReady } from './_mail.js';
 import { renderApplyEmail } from './_applyEmails.js';
+import { sendToMoonTrack, REF_RE } from './_moontrack.js';
 
 const clean = (s, n) => String(s ?? '').trim().slice(0, n);
 
@@ -15,6 +16,7 @@ export default async function handler(req, res) {
 
   const name = clean(b.name, 120), email = clean(b.email, 200).toLowerCase(), phone = clean(b.phone, 40), reason = clean(b.reason, 3000);
   const trackId = clean(b.track_id, 40), ref = clean(b.ref, 80);
+  const refCode = REF_RE.test(clean(b.ref_code, 64)) ? clean(b.ref_code, 64) : null;
   if (name.length < 3 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !TRACKS[trackId] || !ref.startsWith('MTL-C2')) return res.status(400).json({ error: 'invalid' });
 
   // Basic abuse limit: at most 5 applications per hour from one network address.
@@ -25,10 +27,11 @@ export default async function handler(req, res) {
     const c = await db('GET', 'applications', `select=id&ip_hash=eq.${ipHash}&created_at=gte.${encodeURIComponent(since)}`);
     if (c.ok && Array.isArray(c.data) && c.data.length >= 5) return res.status(429).json({ error: 'too many' });
 
-    const ins = await db('POST', 'applications', '', { name, email, phone, track_id: trackId, reason, ref, ip_hash: ipHash });
+    const ins = await db('POST', 'applications', '', { name, email, phone, track_id: trackId, reason, ref, ip_hash: ipHash, ref_code: refCode });
     if (ins.status === 409) return res.status(200).json({ ok: true, existing: true }); // same email applied before: nothing new to send
     if (!ins.ok || !Array.isArray(ins.data) || !ins.data[0]) { console.error('apply insert failed', ins.status, JSON.stringify(ins.data).slice(0, 200)); return res.status(500).json({ error: 'failed' }); }
     const row = ins.data[0];
+    if (refCode) await sendToMoonTrack({ type: 'applied', ref_code: refCode, application_id: row.id, name, at: row.created_at });
 
     if (mailReady()) {
       // claim first so two requests can never send it twice

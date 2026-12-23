@@ -4,7 +4,8 @@
 //   2. 12 hours after applying: marks the person selected and sends the payment-link email (link valid 24h)
 //   3. 4 hours before the link expires: one reminder to people who have not paid
 //   4. after 24h: marks unpaid links as expired
-import { db, dbReady } from './_db.js';
+import { db, dbReady, sendPaidToMoonTrack } from './_db.js';
+import { sendToMoonTrack, moontrackReady } from './_moontrack.js';
 import { sendMail, mailReady } from './_mail.js';
 import { renderApplyEmail, lagosTime } from './_applyEmails.js';
 
@@ -59,6 +60,13 @@ export default async function handler(req, res) {
     // 4. expire unpaid links
     const ex = await db('PATCH', 'applications', `status=eq.selected&paid_at=is.null&pay_expires_at=lt.${enc(iso(now))}`, { status: 'expired' });
     out.expired = (ex.data || []).length;
+    for (const a of ex.data || []) if (a.ref_code) await sendToMoonTrack({ type: 'expired', ref_code: a.ref_code, application_id: a.id });
+
+    // 5. MoonTrack: retry paid events that did not get through
+    if (moontrackReady()) {
+      const todo = await db('GET', 'applications', `select=*&status=eq.paid&ref_code=not.is.null&moontrack_paid_sent=is.false&limit=25`);
+      for (const a of todo.data || []) if (await sendPaidToMoonTrack(a)) out.moontrack = (out.moontrack || 0) + 1;
+    }
     return res.status(200).json(out);
   } catch (e) { console.error('send-due error', e); return res.status(500).json({ error: 'failed', ...out }); }
 }
