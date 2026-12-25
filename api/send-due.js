@@ -1,18 +1,17 @@
 // Runs every few minutes (Supabase pg_cron calls it). Safe to call any time or twice: it only does work that is due,
 // and every row is claimed in the database before an email is sent.
 //   1. retries "application received" emails that failed
-//   2. 12 hours after applying: marks the person selected and sends the payment-link email (link valid 14 days)
-//   3. 2 days before the link expires: one reminder to people who have not paid
-//   4. after 14 days: marks unpaid links as expired
+//   2. 12 hours after applying: marks the person selected and sends the scholarship email (pay link has no deadline)
+//   3. friendly nudges to people who have not paid: 3 days and 7 days after selection (no date in them)
+//   4. links with a real end date that has passed are marked expired (none are made now)
 //   6. Christmas offer: people the team marked open_seat get a pay link with no deadline (one email each)
-import { db, dbReady, sendPaidToMoonTrack } from './_db.js';
+import { db, dbReady, sendPaidToMoonTrack, TRACKS } from './_db.js';
 import { sendToMoonTrack, moontrackReady } from './_moontrack.js';
 import { sendMail, mailReady } from './_mail.js';
-import { renderApplyEmail, lagosTime } from './_applyEmails.js';
+import { renderApplyEmail } from './_applyEmails.js';
 
 const SELECT_WAIT_HOURS = Number(process.env.SELECT_WAIT_HOURS || 2);
-const PAY_WINDOW_HOURS = Number(process.env.PAY_WINDOW_HOURS || 14 * 24);
-const REMINDER_AFTER_HOURS = Number(process.env.REMINDER_AFTER_HOURS || 12 * 24);
+const NUDGE_DAYS = [3, 7]; // days after selection
 const iso = (ms) => new Date(ms).toISOString();
 const enc = encodeURIComponent;
 const OPEN_UNTIL = '2099-12-31T00:00:00Z'; // an open seat has no real deadline
@@ -35,28 +34,29 @@ export default async function handler(req, res) {
     // 2. selection + payment link
     const due = await db('GET', 'applications', `select=id&status=eq.applied&selected_at=is.null&received_email_sent_at=not.is.null&select_after=lte.${enc(iso(now))}&limit=50`);
     for (const d of due.data || []) {
-      const expires = iso(now + PAY_WINDOW_HOURS * 3600e3);
       const c = await db('PATCH', 'applications', `id=eq.${d.id}&status=eq.applied&selected_at=is.null`,
-        { status: 'selected', selected_at: iso(now), pay_expires_at: expires, reminder_due_at: iso(now + REMINDER_AFTER_HOURS * 3600e3) });
+        { status: 'selected', selected_at: iso(now), pay_expires_at: OPEN_UNTIL, open_seat: true, reminder_due_at: iso(now + NUDGE_DAYS[0] * 864e5) });
       const a = c.ok && c.data && c.data[0]; if (!a) continue;
-      try { await sendMail({ to: a.email, ...renderApplyEmail('selected', { name: a.name, link: payLink(a.pay_token), until: lagosTime(a.pay_expires_at) }), key: `sel-${a.id}` }); await db('PATCH', 'applications', `id=eq.${a.id}`, { selected_email_sent_at: iso(Date.now()) }); out.selected++; }
+      try { await sendMail({ to: a.email, ...renderApplyEmail('selected', { name: a.name, track: TRACKS[a.track_id], link: payLink(a.pay_token) }), key: `sel-${a.id}` }); await db('PATCH', 'applications', `id=eq.${a.id}`, { selected_email_sent_at: iso(Date.now()) }); out.selected++; }
       catch (e) { out.errors++; await db('PATCH', 'applications', `id=eq.${a.id}`, { last_error: 'select email: ' + String(e.message).slice(0, 180) }); }
     }
 
     // retry selection emails that failed
     const miss = await db('GET', 'applications', `select=*&status=eq.selected&selected_email_sent_at=is.null&selected_at=lte.${enc(iso(now - 120e3))}&pay_expires_at=gt.${enc(iso(now))}&limit=50`);
     for (const a of miss.data || []) {
-      try { await sendMail({ to: a.email, ...renderApplyEmail('selected', { name: a.name, link: payLink(a.pay_token), until: lagosTime(a.pay_expires_at) }), key: `sel-${a.id}` }); await db('PATCH', 'applications', `id=eq.${a.id}`, { selected_email_sent_at: iso(Date.now()) }); out.selected++; }
+      try { await sendMail({ to: a.email, ...renderApplyEmail('selected', { name: a.name, track: TRACKS[a.track_id], link: payLink(a.pay_token) }), key: `sel-${a.id}` }); await db('PATCH', 'applications', `id=eq.${a.id}`, { selected_email_sent_at: iso(Date.now()) }); out.selected++; }
       catch { out.errors++; }
     }
 
-    // 3. reminders
-    const rem = await db('GET', 'applications', `select=id&status=eq.selected&paid_at=is.null&reminder_sent_at=is.null&selected_email_sent_at=not.is.null&reminder_due_at=lte.${enc(iso(now))}&pay_expires_at=gt.${enc(iso(now + 3600e3))}&limit=50`);
+    // 3. nudges (no deadline in them)
+    const rem = await db('GET', 'applications', `select=id,reminder_count&status=eq.selected&paid_at=is.null&selected_email_sent_at=not.is.null&reminder_count=lt.${NUDGE_DAYS.length}&reminder_due_at=lte.${enc(iso(now))}&limit=50`);
     for (const r of rem.data || []) {
-      const c = await db('PATCH', 'applications', `id=eq.${r.id}&status=eq.selected&reminder_sent_at=is.null`, { reminder_sent_at: iso(now) });
+      const n = r.reminder_count || 0;
+      const next = NUDGE_DAYS[n + 1] ? iso(now + (NUDGE_DAYS[n + 1] - NUDGE_DAYS[n]) * 864e5) : null;
+      const c = await db('PATCH', 'applications', `id=eq.${r.id}&reminder_count=eq.${n}`, { reminder_count: n + 1, reminder_sent_at: iso(now), reminder_due_at: next });
       const a = c.ok && c.data && c.data[0]; if (!a) continue;
-      try { await sendMail({ to: a.email, ...renderApplyEmail('reminder', { name: a.name, link: payLink(a.pay_token), until: lagosTime(a.pay_expires_at) }), key: `rem-${a.id}` }); out.reminders++; }
-      catch (e) { out.errors++; await db('PATCH', 'applications', `id=eq.${a.id}`, { reminder_sent_at: null, last_error: 'reminder: ' + String(e.message).slice(0, 180) }); }
+      try { await sendMail({ to: a.email, ...renderApplyEmail('reminder', { name: a.name, track: TRACKS[a.track_id], link: payLink(a.pay_token) }), key: `rem${n + 1}-${a.id}` }); out.reminders++; }
+      catch (e) { out.errors++; await db('PATCH', 'applications', `id=eq.${a.id}`, { reminder_count: n, reminder_due_at: iso(now), last_error: 'reminder: ' + String(e.message).slice(0, 180) }); }
     }
 
     // 4. expire unpaid links
