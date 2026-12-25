@@ -2,7 +2,7 @@
 // Lines that made claims the system cannot back up (manual review, "if you are selected", limited seats, seat given to
 // another applicant) are replaced with true ones: see COPY below. Do not reintroduce them.
 const IMG = (n) => `https://www.moontechlife.com/assets/images/email-${n}.jpg`;
-const IMG_H = { received: 405, selected: 405, reminder: 461 }; // height at 600px wide
+const IMG_H = { received: 405, selected: 405, reminder: 461, christmas: 405 }; // height at 600px wide
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export const lagosTime = (d) => new Date(d).toLocaleString('en-GB', { timeZone: 'Africa/Lagos', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true }).replace(',', '') + ' (Lagos time)';
@@ -45,7 +45,7 @@ const COPY = {
     ],
   },
   christmas: {
-    img: 'selected', subject: 'Merry Christmas from MoonTechLife', preview: 'Your seat is still here for you', h1: 'Merry Christmas', h2: 'Your seat is still here for you',
+    subject: 'Merry Christmas from MoonTechLife', preview: 'Your seat is still here for you', h1: 'Merry Christmas', h2: 'Your seat is still here for you',
     paras: (v) => [
       `Hello${v.first ? ' ' + v.first : ''},`,
       'Merry Christmas from all of us at MoonTechLife.',
