@@ -560,11 +560,11 @@ async function initPayLink() {
   try { const r = await fetch('/api/pay-info?t=' + encodeURIComponent(t), { cache: 'no-store' }); info = await r.json(); } catch (e) { info = { state: 'error' }; }
   if (info.state === 'paid') { show('Your seat is already secured', `Your payment for ${info.track} has been received. Check your email for your confirmation.`); return true; }
   if (info.state === 'pending') { show('Your application is being reviewed', 'We will email you your payment link very soon. Please check your inbox.'); return true; }
-  if (info.state === 'expired') { show('This link has expired', 'The 24 hours for this link are over. Please email Team@moontechlife.com and tell us the email you applied with.'); return true; }
+  if (info.state === 'expired') { show('This link has expired', 'The time to pay with this link is over. Please email Team@moontechlife.com and tell us the email you applied with.'); return true; }
   if (info.state !== 'ready') { show('We could not open this link', 'Please check that you opened the full link from your email, or email Team@moontechlife.com.'); return true; }
 
   const until = new Date(info.expiresAt).toLocaleString('en-GB', { timeZone: 'Africa/Lagos', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true });
-  show(`${info.name.split(/\s+/)[0]}, secure your seat`, `You have been selected for ${info.track}. Your training is on scholarship. You only pay ₦${SCHOLARSHIP.certificateFee.toLocaleString('en-NG')} for your certificate, and this payment confirms your seat.`, `Your seat is reserved until ${until} (Lagos time)`);
+  show(`${info.name.split(/\s+/)[0]}, secure your seat`, `You have been selected for ${info.track}. Your training is on scholarship. You only pay ₦${SCHOLARSHIP.certificateFee.toLocaleString('en-NG')} for your certificate, and this payment confirms your seat.`, info.openSeat ? 'Please pay as early as you can to secure your seat.' : `Your seat is reserved until ${until} (Lagos time)`);
   const btn = $('pay-btn'); btn.classList.remove('hidden');
   const err = (m) => { const e = $('pay-error'); e.textContent = m; e.classList.toggle('hidden', !m); };
   btn.addEventListener('click', async () => {

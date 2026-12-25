@@ -7,12 +7,12 @@ export default async function handler(req, res) {
   const t = String(req.query?.t || '');
   if (!/^[a-f0-9]{64}$/.test(t)) return res.status(400).json({ state: 'invalid' });
   try {
-    const r = await db('GET', 'applications', `select=name,email,phone,track_id,ref,status,pay_expires_at&pay_token=eq.${t}&limit=1`);
+    const r = await db('GET', 'applications', `select=name,email,phone,track_id,ref,status,pay_expires_at,open_seat&pay_token=eq.${t}&limit=1`);
     const a = r.ok && r.data && r.data[0];
     if (!a) return res.status(404).json({ state: 'invalid' });
     if (a.status === 'paid') return res.status(200).json({ state: 'paid', track: TRACKS[a.track_id] });
     if (a.status === 'applied') return res.status(200).json({ state: 'pending' });
     if (a.status === 'expired' || !a.pay_expires_at || new Date(a.pay_expires_at) <= new Date()) return res.status(200).json({ state: 'expired' });
-    return res.status(200).json({ state: 'ready', name: a.name, email: a.email, phone: a.phone || '', trackId: a.track_id, track: TRACKS[a.track_id], ref: a.ref, expiresAt: a.pay_expires_at });
+    return res.status(200).json({ state: 'ready', name: a.name, email: a.email, phone: a.phone || '', trackId: a.track_id, track: TRACKS[a.track_id], ref: a.ref, expiresAt: a.pay_expires_at, openSeat: Boolean(a.open_seat) });
   } catch (e) { console.error('pay-info error', e); return res.status(500).json({ state: 'error' }); }
 }

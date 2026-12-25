@@ -1,19 +1,21 @@
 // Runs every few minutes (Supabase pg_cron calls it). Safe to call any time or twice: it only does work that is due,
 // and every row is claimed in the database before an email is sent.
 //   1. retries "application received" emails that failed
-//   2. 12 hours after applying: marks the person selected and sends the payment-link email (link valid 24h)
-//   3. 4 hours before the link expires: one reminder to people who have not paid
-//   4. after 24h: marks unpaid links as expired
+//   2. 12 hours after applying: marks the person selected and sends the payment-link email (link valid 14 days)
+//   3. 2 days before the link expires: one reminder to people who have not paid
+//   4. after 14 days: marks unpaid links as expired
+//   6. Christmas offer: people the team marked open_seat get a pay link with no deadline (one email each)
 import { db, dbReady, sendPaidToMoonTrack } from './_db.js';
 import { sendToMoonTrack, moontrackReady } from './_moontrack.js';
 import { sendMail, mailReady } from './_mail.js';
 import { renderApplyEmail, lagosTime } from './_applyEmails.js';
 
 const SELECT_WAIT_HOURS = Number(process.env.SELECT_WAIT_HOURS || 2);
-const PAY_WINDOW_HOURS = Number(process.env.PAY_WINDOW_HOURS || 24);
-const REMINDER_AFTER_HOURS = Number(process.env.REMINDER_AFTER_HOURS || 20);
+const PAY_WINDOW_HOURS = Number(process.env.PAY_WINDOW_HOURS || 14 * 24);
+const REMINDER_AFTER_HOURS = Number(process.env.REMINDER_AFTER_HOURS || 12 * 24);
 const iso = (ms) => new Date(ms).toISOString();
 const enc = encodeURIComponent;
+const OPEN_UNTIL = '2099-12-31T00:00:00Z'; // an open seat has no real deadline
 const payLink = (t) => `https://www.moontechlife.com/scholarship?pay=${t}`;
 
 export default async function handler(req, res) {
@@ -67,6 +69,16 @@ export default async function handler(req, res) {
       const todo = await db('GET', 'applications', `select=*&status=eq.paid&ref_code=not.is.null&moontrack_paid_sent=is.false&limit=25`);
       for (const a of todo.data || []) if (await sendPaidToMoonTrack(a)) out.moontrack = (out.moontrack || 0) + 1;
     }
+    // 6. Christmas offer: open seat, no deadline, no reminder
+    const xm = await db('GET', 'applications', `select=id&open_seat=is.true&christmas_sent_at=is.null&paid_at=is.null&limit=50`);
+    for (const r of xm.data || []) {
+      const c = await db('PATCH', 'applications', `id=eq.${r.id}&christmas_sent_at=is.null&paid_at=is.null`,
+        { christmas_sent_at: iso(now), status: 'selected', pay_expires_at: OPEN_UNTIL, reminder_due_at: null });
+      const a = c.ok && c.data && c.data[0]; if (!a) continue;
+      try { await sendMail({ to: a.email, ...renderApplyEmail('christmas', { name: a.name, link: payLink(a.pay_token) }), key: `xmas-${a.id}` }); out.christmas = (out.christmas || 0) + 1; }
+      catch (e) { out.errors++; await db('PATCH', 'applications', `id=eq.${a.id}`, { christmas_sent_at: null, last_error: 'christmas: ' + String(e.message).slice(0, 180) }); }
+    }
+
     return res.status(200).json(out);
   } catch (e) { console.error('send-due error', e); return res.status(500).json({ error: 'failed', ...out }); }
 }
