@@ -21,26 +21,26 @@ const COPY = {
     ],
   },
   selected: {
-    subject: 'Congratulations, you have been selected', preview: 'Now secure your seat', h1: 'Congratulations 🎉', h2: 'You have been selected',
+    subject: 'Congratulations, you have been awarded a scholarship', preview: 'Your scholarship details are inside', h1: 'Congratulations 🎉', h2: 'You have been awarded a scholarship',
     paras: (v) => [
       `Hello${v.first ? ' ' + v.first : ''},`,
-      'Congratulations. You have been selected for the MoonTechLife 100 Days Tech Challenge scholarship.',
-      'Your training is on scholarship. You will learn free of charge.',
-      'To secure your seat, you only pay ₦17,500 for your certificate. This payment confirms your seat.',
-      `BUTTON`,
-      `Your seat is reserved for you until <b>${v.until}</b>. After that, this link expires. Please do not delay.`,
-      'Welcome to MoonTechLife.',
+      'Congratulations. You have been awarded a scholarship for the MoonTechLife 100 Days Tech Challenge, Cohort 2.',
+      'DETAILS',
+      'To confirm your scholarship and secure your seat, pay your certificate fee of ₦17,500.',
+      'BUTTON',
+      'LIST',
+      'Please pay early to secure your seat.',
       'The MoonTechLife Team',
     ],
   },
   reminder: {
-    subject: 'Your seat is still waiting', preview: 'But not for long', h1: 'Your seat is waiting', h2: 'Do not let it expire',
+    subject: 'Your seat is still waiting for you', preview: 'Confirm your scholarship', h1: 'Your seat is waiting', h2: 'Confirm your scholarship',
     paras: (v) => [
       `Hello${v.first ? ' ' + v.first : ''},`,
-      'You were selected for the MoonTechLife 100 Days Tech Challenge scholarship, but you have not secured your seat yet.',
-      'Your training is on scholarship. You only pay ₦17,500 for your certificate to confirm your seat.',
+      `You were awarded a scholarship for the MoonTechLife 100 Days Tech Challenge${v.track ? ', ' + v.track + ' track' : ''}, but you have not secured your seat yet.`,
+      'The ₦380,000 programme is covered by your scholarship. You only pay ₦17,500 for your certificate to confirm your seat.',
       'BUTTON',
-      `Your seat is reserved, but only until <b>${v.until}</b>. After that, your link expires.`,
+      'Please pay early to secure your seat.',
       'The MoonTechLife Team',
     ],
   },
@@ -67,11 +67,27 @@ export function firstName(name) {
 
 export function renderApplyEmail(kind, vars = {}) {
   const c = COPY[kind];
-  const v = { until: esc(vars.until || ''), link: vars.link || '', first: esc(firstName(vars.name)) };
-  const btn = `<p style="margin:6px 0 22px;"><a href="${esc(v.link)}" style="display:inline-block;background:#111624;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;padding:14px 28px;border-radius:999px;">Pay ₦17,500 and secure your seat</a></p><p style="margin:0 0 16px;font-size:13px;color:#666;word-break:break-all;">Or open this link: ${esc(v.link)}</p>`;
+  const v = { until: esc(vars.until || ''), link: vars.link || '', first: esc(firstName(vars.name)), track: esc(vars.track || '') };
+  const row = (k, val) => `<tr><td style="padding:7px 0;font-size:15px;color:#555;">${k}</td><td style="padding:7px 0;font-size:15px;font-weight:700;color:#111624;text-align:right;">${val}</td></tr>`;
+  const details = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 20px;background:#faf8f3;border:1px solid #ece4d0;border-radius:14px;"><tr><td style="padding:16px 20px;">
+<p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1px;color:#9B7641;text-transform:uppercase;">Your scholarship details</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0">${[
+    v.track ? row('Track', v.track) : '', row('Programme value', '₦380,000'), row('Scholarship', '₦380,000'), row('Tuition balance', '₦0'),
+    row('Certificate fee', '₦17,500'), row('Duration', '100 days'), row('Classes', 'Online'), row('Start date', 'To be announced'),
+  ].join('')}</table></td></tr></table>`;
+  const perks = ['Tech classes from experienced tutors with strong teaching skills',
+    'Career classes on how to position yourself and get clients, so you can earn from your skill',
+    'A community of learners, with your own accountability partner', 'Social nights with the community',
+    'A chance to win a laptop in our laptop giveaways (terms to be shared later)',
+    '₦100,000 cash prize for the best overall student, plus other cash prizes',
+    'Internship opportunities with MoonTechLife for students who complete the programme'];
+  const list = `<p style="margin:0 0 8px;font-size:16px;font-weight:700;color:#111624;">Once your payment is received, you get:</p><ul style="margin:0 0 18px;padding-left:20px;">${perks.map((x) => `<li style="margin:0 0 8px;font-size:15px;line-height:1.55;color:#1a1a1a;">${x}</li>`).join('')}</ul>`;
+  const btn = `<p style="margin:6px 0 22px;"><a href="${esc(v.link)}" style="display:inline-block;background:#111624;color:#ffffff;text-decoration:none;font-weight:700;font-size:16px;padding:14px 28px;border-radius:999px;">Pay certificate fee (₦17,500)</a></p><p style="margin:0 0 16px;font-size:13px;color:#666;word-break:break-all;">Or open this link: ${esc(v.link)}</p>`;
   const paras = c.paras(v);
   const body = paras.map((p) => {
     if (p === 'BUTTON') return btn;
+    if (p === 'DETAILS') return details;
+    if (p === 'LIST') return list;
     const sign = p === 'The MoonTechLife Team';
     return `<p style="margin:0 0 ${sign ? 18 : 16}px;font-size:16px;line-height:1.6;color:#1a1a1a;${sign ? 'font-weight:700;' : ''}">${p}</p>`;
   }).join('\n');
