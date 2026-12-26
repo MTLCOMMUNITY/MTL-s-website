@@ -73,7 +73,7 @@ export function renderApplyEmail(kind, vars = {}) {
 <p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1px;color:#9B7641;text-transform:uppercase;">Your scholarship details</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0">${[
     v.track ? row('Track', v.track) : '', row('Programme value', '₦380,000'), row('Scholarship', '₦380,000'), row('Tuition balance', '₦0'),
-    row('Certificate fee', '₦17,500'), row('Duration', '100 days'), row('Classes', 'Online'), row('Start date', 'To be announced'),
+    row('Certificate fee', '₦17,500'), row('Duration', '100 days'), row('Classes', 'Online'),
   ].join('')}</table></td></tr></table>`;
   const perks = ['Tech classes from experienced tutors with strong teaching skills',
     'Career classes on how to position yourself and get clients, so you can earn from your skill',
