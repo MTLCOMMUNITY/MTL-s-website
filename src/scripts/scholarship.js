@@ -337,12 +337,43 @@ function showSuccess(email, ref, paid) {
   $('apply').scrollIntoView({ behavior: 'smooth' });
 }
 
+/* ---------- already applied? ---------- */
+// When someone types an email that already applied, tell them where they stand instead of a second application.
+// The server never sends back a payment link: if they still need to pay, it emails the link to that address.
+const existing = { email: '', state: 'new' };
+async function checkExisting(email) {
+  email = String(email || '').trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { showExisting('new', ''); return 'new'; }
+  if (email === existing.email) { showExisting(existing.state, email); return existing.state; }
+  let info = { state: 'new' };
+  try { const r = await fetch('/api/check-email', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) }); info = await r.json(); } catch (e) { /* never block applying */ }
+  const st = ['waiting', 'awarded', 'paid'].includes(info.state) ? info.state : 'new';
+  existing.email = email; existing.state = st;
+  showExisting(st, email);
+  return st;
+}
+function showExisting(st, email) {
+  const box = $('existing-notice'); if (!box) return;
+  const msg = {
+    awarded: ['You already have a scholarship', `Your next step is to pay the ₦17,500 certificate fee to secure your seat. We have sent your payment link to ${email}. Please check your inbox, and your spam or promotions folder too.`],
+    waiting: ['You have already applied', `We are reviewing your application and will email ${email} with your next step. There is no need to apply again.`],
+    paid: ['You are already in', `You have paid your certificate fee, so there is nothing more to do here. Your details were sent to ${email}.`],
+  }[st];
+  box.hidden = !msg;
+  if (msg) { $('existing-title').textContent = msg[0]; $('existing-text').textContent = msg[1]; }
+  $('checkout-submit').hidden = Boolean(msg);
+}
+
 async function onSubmit(e) {
   e.preventDefault();
   if (state.busy) return;
   showError('');
   const err = validate();
   if (err) { showError(err); return; }
+  setBusy(true);
+  const already = await checkExisting($('co-email').value);
+  setBusy(false);
+  if (already !== 'new') { $('existing-notice').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
 
   const track = tracks.find((t) => t.id === state.trackId);
   const p = {
@@ -618,6 +649,8 @@ export function initScholarshipPage() {
   initReasonCount();
   initStickyCta();
   $('checkout-form').addEventListener('submit', onSubmit);
+  $('co-email').addEventListener('change', (ev) => checkExisting(ev.target.value));
+  $('co-email').addEventListener('input', () => { if ($('co-email').value.trim().toLowerCase() !== existing.email) showExisting('new', ''); });
   initWebinar();
   initPayLink();
   captureReferral();
