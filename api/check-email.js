@@ -37,7 +37,7 @@ export default async function handler(req, res) {
     let sent = false;
     if (mailReady() && a.pay_token) {
       const cutoff = new Date(now - RESEND_HOURS * 3600e3).toISOString();
-      const claim = await db('PATCH', 'applications', `id=eq.${a.id}&or=(link_resent_at.is.null,link_resent_at.lt.${encodeURIComponent(cutoff)})`, { link_resent_at: new Date(now).toISOString() });
+      const claim = await db('PATCH', 'applications', `id=eq.${a.id}&or=(link_resent_at.is.null,link_resent_at.lt.%22${encodeURIComponent(cutoff)}%22)`, { link_resent_at: new Date(now).toISOString() });
       if (claim.ok && claim.data && claim.data.length) {
         try { await sendMail({ to: email, ...renderApplyEmail('selected', { name: a.name, track: TRACKS[a.track_id], link: payLink(a.pay_token) }), key: `resend-${a.id}-${Math.floor(now / (RESEND_HOURS * 3600e3))}` }); sent = true; }
         catch (e) { console.error('check-email resend failed', e.message); await db('PATCH', 'applications', `id=eq.${a.id}`, { link_resent_at: a.link_resent_at }); }
