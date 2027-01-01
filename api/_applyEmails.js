@@ -67,7 +67,7 @@ export function firstName(name) {
 
 export function renderApplyEmail(kind, vars = {}) {
   const c = COPY[kind];
-  const v = { until: esc(vars.until || ''), link: vars.link || '', first: esc(firstName(vars.name)), track: esc(vars.track || '') };
+  const v = { until: esc(vars.until || ''), link: vars.link || '', first: esc(firstName(vars.first || vars.name)), track: esc(vars.track || '') };
   const row = (k, val) => `<tr><td style="padding:7px 0;font-size:15px;color:#555;">${k}</td><td style="padding:7px 0;font-size:15px;font-weight:700;color:#111624;text-align:right;">${val}</td></tr>`;
   const details = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:4px 0 20px;background:#faf8f3;border:1px solid #ece4d0;border-radius:14px;"><tr><td style="padding:16px 20px;">
 <p style="margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:1px;color:#9B7641;text-transform:uppercase;">Your scholarship details</p>

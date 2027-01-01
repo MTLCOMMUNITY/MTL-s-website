@@ -14,7 +14,8 @@ export default async function handler(req, res) {
   const b = typeof req.body === 'string' ? (() => { try { return JSON.parse(req.body); } catch { return {}; } })() : (req.body || {});
   if (b.website) return res.status(200).json({ ok: true }); // honeypot: bots fill this, people never see it
 
-  const name = clean(b.name, 120), email = clean(b.email, 200).toLowerCase(), phone = clean(b.phone, 40), reason = clean(b.reason, 3000);
+  const firstN = clean(b.first_name, 60), lastN = clean(b.last_name, 60);
+  const name = (firstN && lastN) ? `${firstN} ${lastN}` : clean(b.name, 120), email = clean(b.email, 200).toLowerCase(), phone = clean(b.phone, 40), reason = clean(b.reason, 3000);
   const trackId = clean(b.track_id, 40), ref = clean(b.ref, 80);
   const refCode = REF_RE.test(clean(b.ref_code, 64)) ? clean(b.ref_code, 64) : null;
   if (name.length < 3 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || !TRACKS[trackId] || !ref.startsWith('MTL-C2')) return res.status(400).json({ error: 'invalid' });
@@ -27,7 +28,7 @@ export default async function handler(req, res) {
     const c = await db('GET', 'applications', `select=id&ip_hash=eq.${ipHash}&created_at=gte.${encodeURIComponent(since)}`);
     if (c.ok && Array.isArray(c.data) && c.data.length >= 5) return res.status(429).json({ error: 'too many' });
 
-    const ins = await db('POST', 'applications', '', { name, email, phone, track_id: trackId, reason, ref, ip_hash: ipHash, ref_code: refCode });
+    const ins = await db('POST', 'applications', '', { name, first_name: firstN || null, last_name: lastN || null, email, phone, track_id: trackId, reason, ref, ip_hash: ipHash, ref_code: refCode });
     if (ins.status === 409) return res.status(200).json({ ok: true, existing: true }); // same email applied before: nothing new to send
     if (!ins.ok || !Array.isArray(ins.data) || !ins.data[0]) { console.error('apply insert failed', ins.status, JSON.stringify(ins.data).slice(0, 200)); return res.status(500).json({ error: 'failed' }); }
     const row = ins.data[0];
@@ -37,7 +38,7 @@ export default async function handler(req, res) {
       // claim first so two requests can never send it twice
       const claim = await db('PATCH', 'applications', `id=eq.${row.id}&received_email_sent_at=is.null`, { received_email_sent_at: new Date().toISOString() });
       if (claim.ok && claim.data && claim.data.length) {
-        try { await sendMail({ to: email, ...renderApplyEmail('received', { name }), key: `rcv-${row.id}` }); }
+        try { await sendMail({ to: email, ...renderApplyEmail('received', { name, first: firstN }), key: `rcv-${row.id}` }); }
         catch (e) { console.error('apply email failed', e.message); await db('PATCH', 'applications', `id=eq.${row.id}`, { received_email_sent_at: null, last_error: String(e.message).slice(0, 200) }); }
       }
     }
