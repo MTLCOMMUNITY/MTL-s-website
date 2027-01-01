@@ -276,12 +276,13 @@ function renderFaq() {
 function showError(msg) { const el = $('checkout-error'); el.textContent = msg; el.classList.toggle('hidden', !msg); }
 
 function validate() {
-  const name = $('co-name').value.trim();
+  const first = $('co-first').value.trim(), last = $('co-last').value.trim();
   const email = $('co-email').value.trim();
   const phone = $('co-phone').value.trim();
   const reason = $('co-reason').value.trim();
   if (!state.trackId) return 'Please choose a path.';
-  if (name.length < 3 || !name.includes(' ')) return 'Please enter your full name (first and last).';
+  if (first.length < 2) return 'Please enter your first name.';
+  if (last.length < 2) return 'Please enter your last name (surname).';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return 'Please enter a valid email address.';
   if (phone.replace(/\D/g, '').length < 10) return 'Please enter a valid phone number.';
   if (reason.length < SCHOLARSHIP.minReasonLength) return `Please tell us a little more (at least ${SCHOLARSHIP.minReasonLength} characters).`;
@@ -297,7 +298,7 @@ async function sendApplication(p) {
       access_key: WEB3FORMS_ACCESS_KEY,
       subject: `Cohort 2 scholarship application: ${p.track}`,
       from_name: 'MoonTechLife scholarship page',
-      name: p.name, email: p.email, phone: p.phone, track: p.track,
+      name: p.name, first_name: p.first, last_name: p.last, email: p.email, phone: p.phone, track: p.track,
       reason_for_scholarship: p.reason, reference: p.ref,
     }),
   });
@@ -377,7 +378,8 @@ async function onSubmit(e) {
 
   const track = tracks.find((t) => t.id === state.trackId);
   const p = {
-    name: $('co-name').value.trim(), email: $('co-email').value.trim(), phone: $('co-phone').value.trim(),
+    first: $('co-first').value.trim(), last: $('co-last').value.trim(),
+    name: `${$('co-first').value.trim()} ${$('co-last').value.trim()}`, email: $('co-email').value.trim(), phone: $('co-phone').value.trim(),
     reason: $('co-reason').value.trim(), track: track.title,
     ref: `${SCHOLARSHIP.txRefPrefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
   };
@@ -391,7 +393,7 @@ async function onSubmit(e) {
   // Also save it in our database (starts the emails). The copy above already reached the team, so a failure here loses nothing.
   try {
     await fetch('/api/apply', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: p.name, email: p.email, phone: p.phone, reason: p.reason, track_id: track.id, ref: p.ref, ref_code: currentReferral(), website: $('co-website')?.value || '' }) });
+      body: JSON.stringify({ name: p.name, first_name: p.first, last_name: p.last, email: p.email, phone: p.phone, reason: p.reason, track_id: track.id, ref: p.ref, ref_code: currentReferral(), website: $('co-website')?.value || '' }) });
   } catch (e) { /* safety copy already sent */ }
 
   if (!paying) { setBusy(false); showSuccess(p.email, p.ref, false); return; }
@@ -595,7 +597,7 @@ async function initPayLink() {
   if (info.state !== 'ready') { show('We could not open this link', 'Please check that you opened the full link from your email, or email Team@moontechlife.com.'); return true; }
 
   const until = new Date(info.expiresAt).toLocaleString('en-GB', { timeZone: 'Africa/Lagos', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', hour12: true });
-  show(`${info.name.split(/\s+/)[0]}, secure your seat`, `You have been selected for ${info.track}. Your training is on scholarship. You only pay ₦${SCHOLARSHIP.certificateFee.toLocaleString('en-NG')} for your certificate, and this payment confirms your seat.`, info.openSeat ? 'Please pay as early as you can to secure your seat.' : `Your seat is reserved until ${until} (Lagos time)`);
+  show(`${info.first || info.name.split(/\s+/)[0]}, secure your seat`, `You have been selected for ${info.track}. Your training is on scholarship. You only pay ₦${SCHOLARSHIP.certificateFee.toLocaleString('en-NG')} for your certificate, and this payment confirms your seat.`, info.openSeat ? 'Please pay as early as you can to secure your seat.' : `Your seat is reserved until ${until} (Lagos time)`);
   const btn = $('pay-btn'); btn.classList.remove('hidden');
   const err = (m) => { const e = $('pay-error'); e.textContent = m; e.classList.toggle('hidden', !m); };
   btn.addEventListener('click', async () => {

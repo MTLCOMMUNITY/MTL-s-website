@@ -26,7 +26,7 @@ export default async function handler(req, res) {
   if (hits.length > 30) return res.status(429).json({ state: 'busy' });
 
   try {
-    const r = await db('GET', 'applications', `select=id,name,track_id,status,pay_token,link_resent_at&email=eq.${encodeURIComponent(email)}&order=created_at.desc&limit=1`);
+    const r = await db('GET', 'applications', `select=id,name,first_name,track_id,status,pay_token,link_resent_at&email=eq.${encodeURIComponent(email)}&order=created_at.desc&limit=1`);
     const a = r.ok && r.data && r.data[0];
     if (!a) return res.status(200).json({ state: 'new' });
     if (a.status === 'paid') return res.status(200).json({ state: 'paid' });
@@ -39,7 +39,7 @@ export default async function handler(req, res) {
       const cutoff = new Date(now - RESEND_HOURS * 3600e3).toISOString();
       const claim = await db('PATCH', 'applications', `id=eq.${a.id}&or=(link_resent_at.is.null,link_resent_at.lt.%22${encodeURIComponent(cutoff)}%22)`, { link_resent_at: new Date(now).toISOString() });
       if (claim.ok && claim.data && claim.data.length) {
-        try { await sendMail({ to: email, ...renderApplyEmail('selected', { name: a.name, track: TRACKS[a.track_id], link: payLink(a.pay_token) }), key: `resend-${a.id}-${Math.floor(now / (RESEND_HOURS * 3600e3))}` }); sent = true; }
+        try { await sendMail({ to: email, ...renderApplyEmail('selected', { name: a.name, first: a.first_name, track: TRACKS[a.track_id], link: payLink(a.pay_token) }), key: `resend-${a.id}-${Math.floor(now / (RESEND_HOURS * 3600e3))}` }); sent = true; }
         catch (e) { console.error('check-email resend failed', e.message); await db('PATCH', 'applications', `id=eq.${a.id}`, { link_resent_at: a.link_resent_at }); }
       }
     }

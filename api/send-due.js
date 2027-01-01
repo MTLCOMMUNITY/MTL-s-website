@@ -27,7 +27,7 @@ export default async function handler(req, res) {
     for (const a of lost.data || []) {
       const c = await db('PATCH', 'applications', `id=eq.${a.id}&received_email_sent_at=is.null`, { received_email_sent_at: iso(now) });
       if (!(c.ok && c.data?.length)) continue;
-      try { await sendMail({ to: a.email, ...renderApplyEmail('received', { name: a.name }), key: `rcv-${a.id}` }); out.received++; }
+      try { await sendMail({ to: a.email, ...renderApplyEmail('received', { name: a.name, first: a.first_name }), key: `rcv-${a.id}` }); out.received++; }
       catch (e) { out.errors++; await db('PATCH', 'applications', `id=eq.${a.id}`, { received_email_sent_at: null, last_error: String(e.message).slice(0, 200) }); }
     }
 
@@ -37,14 +37,14 @@ export default async function handler(req, res) {
       const c = await db('PATCH', 'applications', `id=eq.${d.id}&status=eq.applied&selected_at=is.null`,
         { status: 'selected', selected_at: iso(now), pay_expires_at: OPEN_UNTIL, open_seat: true, reminder_due_at: iso(now + NUDGE_DAYS[0] * 864e5) });
       const a = c.ok && c.data && c.data[0]; if (!a) continue;
-      try { await sendMail({ to: a.email, ...renderApplyEmail('selected', { name: a.name, track: TRACKS[a.track_id], link: payLink(a.pay_token) }), key: `sel-${a.id}` }); await db('PATCH', 'applications', `id=eq.${a.id}`, { selected_email_sent_at: iso(Date.now()) }); out.selected++; }
+      try { await sendMail({ to: a.email, ...renderApplyEmail('selected', { name: a.name, first: a.first_name, track: TRACKS[a.track_id], link: payLink(a.pay_token) }), key: `sel-${a.id}` }); await db('PATCH', 'applications', `id=eq.${a.id}`, { selected_email_sent_at: iso(Date.now()) }); out.selected++; }
       catch (e) { out.errors++; await db('PATCH', 'applications', `id=eq.${a.id}`, { last_error: 'select email: ' + String(e.message).slice(0, 180) }); }
     }
 
     // retry selection emails that failed
     const miss = await db('GET', 'applications', `select=*&status=eq.selected&selected_email_sent_at=is.null&selected_at=lte.${enc(iso(now - 120e3))}&pay_expires_at=gt.${enc(iso(now))}&limit=50`);
     for (const a of miss.data || []) {
-      try { await sendMail({ to: a.email, ...renderApplyEmail('selected', { name: a.name, track: TRACKS[a.track_id], link: payLink(a.pay_token) }), key: `sel-${a.id}` }); await db('PATCH', 'applications', `id=eq.${a.id}`, { selected_email_sent_at: iso(Date.now()) }); out.selected++; }
+      try { await sendMail({ to: a.email, ...renderApplyEmail('selected', { name: a.name, first: a.first_name, track: TRACKS[a.track_id], link: payLink(a.pay_token) }), key: `sel-${a.id}` }); await db('PATCH', 'applications', `id=eq.${a.id}`, { selected_email_sent_at: iso(Date.now()) }); out.selected++; }
       catch { out.errors++; }
     }
 
@@ -55,7 +55,7 @@ export default async function handler(req, res) {
       const next = NUDGE_DAYS[n + 1] ? iso(now + (NUDGE_DAYS[n + 1] - NUDGE_DAYS[n]) * 864e5) : null;
       const c = await db('PATCH', 'applications', `id=eq.${r.id}&reminder_count=eq.${n}`, { reminder_count: n + 1, reminder_sent_at: iso(now), reminder_due_at: next });
       const a = c.ok && c.data && c.data[0]; if (!a) continue;
-      try { await sendMail({ to: a.email, ...renderApplyEmail('reminder', { name: a.name, track: TRACKS[a.track_id], link: payLink(a.pay_token) }), key: `rem${n + 1}-${a.id}` }); out.reminders++; }
+      try { await sendMail({ to: a.email, ...renderApplyEmail('reminder', { name: a.name, first: a.first_name, track: TRACKS[a.track_id], link: payLink(a.pay_token) }), key: `rem${n + 1}-${a.id}` }); out.reminders++; }
       catch (e) { out.errors++; await db('PATCH', 'applications', `id=eq.${a.id}`, { reminder_count: n, reminder_due_at: iso(now), last_error: 'reminder: ' + String(e.message).slice(0, 180) }); }
     }
 
@@ -75,7 +75,7 @@ export default async function handler(req, res) {
       const c = await db('PATCH', 'applications', `id=eq.${r.id}&christmas_sent_at=is.null&paid_at=is.null`,
         { christmas_sent_at: iso(now), status: 'selected', pay_expires_at: OPEN_UNTIL, reminder_due_at: null });
       const a = c.ok && c.data && c.data[0]; if (!a) continue;
-      try { await sendMail({ to: a.email, ...renderApplyEmail('christmas', { name: a.name, link: payLink(a.pay_token) }), key: `xmas-${a.id}` }); out.christmas = (out.christmas || 0) + 1; }
+      try { await sendMail({ to: a.email, ...renderApplyEmail('christmas', { name: a.name, first: a.first_name, link: payLink(a.pay_token) }), key: `xmas-${a.id}` }); out.christmas = (out.christmas || 0) + 1; }
       catch (e) { out.errors++; await db('PATCH', 'applications', `id=eq.${a.id}`, { christmas_sent_at: null, last_error: 'christmas: ' + String(e.message).slice(0, 180) }); }
     }
 
